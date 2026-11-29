@@ -262,6 +262,10 @@ async function loadTeam(player, container) {
                                 megaControllers
                             );
 
+                            createTeamOverview(
+                                loadedPokemon.filter(Boolean)
+                            );
+
                         } catch (error) {
 
                             console.error(
@@ -384,10 +388,123 @@ async function loadTeam(player, container) {
     }
 
     await Promise.all(loadTasks);
+    
 
     const compactTeam = loadedPokemon.filter(Boolean);
+    createTeamOverview(compactTeam);
     createDefensiveChart(compactTeam, megaControllers);
 }
+
+
+
+/* =========================
+   TEAM TYPE OVERVIEW
+========================= */
+
+function createTeamOverview(team) {
+    const header = document.getElementById("player-header");
+
+    if (!header) return;
+
+    let overview = document.getElementById("team-overview");
+
+    if (!overview) {
+        overview = document.createElement("div");
+        overview.id = "team-overview";
+        overview.className = "team-overview";
+
+        header.insertAdjacentElement("afterend", overview);
+    }
+
+    overview.innerHTML = "";
+
+    const types = [
+        "normal", "fire", "water", "electric",
+        "grass", "ice", "fighting", "poison",
+        "ground", "flying", "psychic", "bug",
+        "rock", "ghost", "dragon", "dark",
+        "steel", "fairy"
+    ];
+
+    const typeAbbreviations = {
+    normal: "NRM",
+    fire: "FIR",
+    water: "WTR",
+    electric: "ELE",
+    grass: "GRS",
+    ice: "ICE",
+    fighting: "FGT",
+    poison: "PSN",
+    ground: "GRN",
+    flying: "FLY",
+    psychic: "PSY",
+    bug: "BUG",
+    rock: "RCK",
+    ghost: "GHO",
+    dragon: "DRA",
+    dark: "DRK",
+    steel: "STL",
+    fairy: "FAI"
+    };
+
+    // =========================
+    // WEAKNESS / RESISTANCE SPREAD
+    // =========================
+
+    const countsByType = Object.fromEntries(
+        types.map(type => [type, { drafted: 0, weak: 0, resist: 0 }])
+    );
+
+    team.forEach(pokemon => {
+        pokemon.types.forEach(type => {
+            if (countsByType[type.name]) {
+                countsByType[type.name].drafted++;
+            }
+        });
+
+        const defendingTypes = pokemon.types.map(type => type.name);
+
+        types.forEach(attackingType => {
+            const multiplier = TypeChart.getMultiplier(
+                attackingType,
+                defendingTypes
+            );
+
+            if (multiplier > 1) {
+                countsByType[attackingType].weak++;
+            } else if (multiplier > 0 && multiplier < 1) {
+                countsByType[attackingType].resist++;
+            }
+        });
+    });
+
+    const overviewRow = document.createElement("div");
+    overviewRow.className = "team-overview-row";
+
+    const typeList = document.createElement("div");
+    typeList.className = "team-overview-list";
+
+    types.forEach(type => {
+        const counts = countsByType[type];
+
+        const badge = document.createElement("div");
+        badge.className = `team-overview-badge type-${type}`;
+
+        badge.innerHTML = `
+            <span class="team-overview-type-name">${typeAbbreviations[type]}: ${counts.drafted}</span>
+            <span class="team-overview-counts">
+                <span title="Weaknesses">W ${counts.weak}</span>
+                <span title="Resistances">R ${counts.resist}</span>
+            </span>
+        `;
+
+        typeList.appendChild(badge);
+    });
+
+    overviewRow.appendChild(typeList);
+    overview.appendChild(overviewRow);
+}
+
 
 /* =========================
    RESTORE POKÉMON ORDER

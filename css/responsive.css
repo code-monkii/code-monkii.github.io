@@ -418,3 +418,23 @@
         grid-template-columns: 1fr;
     }
 }
+
+@media (max-width: 700px) {
+    .team-overview {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 450px) {
+    .team-type-grid,
+    .team-weakness-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 700px) {
+    .team-overview-list {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+    }
+}

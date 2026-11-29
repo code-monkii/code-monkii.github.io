@@ -428,3 +428,65 @@
 .pokemon-slot:not(.expanded) .pokemon-smogon-link {
     display: none;
 }
+
+
+/* =========================
+   TEAM TYPE OVERVIEW
+========================= */
+
+.team-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.team-overview-row {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.team-overview-list {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+}
+
+.team-overview-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    min-width: 0;
+    padding: 5px 2px;
+    box-sizing: border-box;
+
+    border: 2px solid var(--color-border);
+
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.team-overview-counts span {
+    display: inline-block;
+    padding: 2px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.65);
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.team-overview span[title="Weaknesses"] {
+    color: var(--effectiveness-weak);
+}
+
+.team-overview span[title="Resistances"] {
+    color: var(--effectiveness-resist);
+}
