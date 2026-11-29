@@ -158,7 +158,11 @@ function renderSchedule(players, weeks, container) {
                 container.prepend(card);
 
                 requestAnimationFrame(() => {
-                    card.scrollIntoView({
+                    const scheduleHeading = document.getElementById(
+                        "schedule-by-trainer-heading"
+                    );
+
+                    (scheduleHeading || card).scrollIntoView({
                         behavior: "smooth",
                         block: "start"
                     });

@@ -14,7 +14,6 @@
 }
 
 .feature-card {
-    min-height: 160px;
 
     border: 3px solid var(--color-border);
 
@@ -58,8 +57,21 @@
     margin-bottom: 12px;
 }
 
+.feature-card img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
 .feature-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-height: 24px;
+
     font-size: 20px;
+    line-height: 24px;
     margin-bottom: 7px;
 }
 
@@ -842,4 +854,8 @@
 
 .feature-card.anchor-link .card-arrow {
     display: none;
+}
+
+#schedule-by-trainer-heading {
+    scroll-margin-top: 20px;
 }
