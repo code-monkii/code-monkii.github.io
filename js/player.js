@@ -106,7 +106,7 @@ async function loadPlayer() {
 
                 <div class="player-profile-sprite">
                     <img
-                        src="https://play.pokemonshowdown.com/sprites/trainers/${player.sprite}"
+                        src="assets/images/sprites/trainers/${player.sprite}"
                         alt="${player.name}"
                     >
                 </div>

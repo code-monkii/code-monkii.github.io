@@ -96,7 +96,7 @@ function renderItemList(items, containerId) {
         const sprite = document.createElement("img");
         sprite.className = "banlist-sprite";
         sprite.src =
-            `https://play.pokemonshowdown.com/sprites/itemicons/${item.id}.png`;
+            `assets/images/sprites/items/${normalizeRulesApiId(item.id)}.png`;
         sprite.alt = item.name;
 
         const name = document.createElement("span");
@@ -215,13 +215,34 @@ async function renderPokemonList(pokemonIds, containerId) {
 
             try {
 
-                const pokemon = await PokemonAPI.getPokemon(
-                    normalizePokemonApiId(pokemonId)
-                );
+                const normalizedId = normalizePokemonApiId(pokemonId);
 
-                if (pokemon.sprite) {
-                    sprite.src = pokemon.sprite;
+                if (typeof DataStore !== "undefined") {
+                    const cachedPokemon = await DataStore.getPokemon(normalizedId);
+
+                    if (cachedPokemon?.sprite) {
+                        sprite.src = cachedPokemon.sprite;
+                        return;
+                    }
                 }
+
+                const localSprite = `assets/images/sprites/pokemon/${normalizedId}.png`;
+
+                const localImage = new Image();
+
+                localImage.onload = () => {
+                    sprite.src = localSprite;
+                };
+
+                localImage.onerror = async () => {
+                    const pokemon = await PokemonAPI.getPokemon(normalizedId);
+
+                    if (pokemon.sprite) {
+                        sprite.src = pokemon.sprite;
+                    }
+                };
+
+                localImage.src = localSprite;
 
             } catch (error) {
 

@@ -72,6 +72,18 @@ const PokemonAPI = (() => {
 
         const abilityId = identifier.toLowerCase();
 
+        if (typeof DataStore !== "undefined") {
+            const cachedAbility = await DataStore.getAbility(abilityId);
+
+            if (cachedAbility) {
+                if (!abilityCache.has(abilityId)) {
+                    abilityCache.set(abilityId, Promise.resolve(cachedAbility));
+                }
+
+                return cachedAbility;
+            }
+        }
+
         // Return cached ability if available
         if (abilityCache.has(abilityId)) {
             return abilityCache.get(abilityId);
@@ -224,6 +236,14 @@ const PokemonAPI = (() => {
             .toLowerCase()
             .replace(/\s+/g, "-");
 
+        if (typeof DataStore !== "undefined" && !pokemonCache.has(pokemonId)) {
+            const cachedPokemon = await DataStore.getPokemon(pokemonId);
+
+            if (cachedPokemon) {
+                pokemonCache.set(pokemonId, Promise.resolve(cachedPokemon));
+            }
+        }
+
         // Check whether we already requested this Pokémon
         if (!pokemonCache.has(pokemonId)) {
 
@@ -360,8 +380,10 @@ const PokemonAPI = (() => {
 
         let forms = [];
 
-        // Use manually defined forms when available
-        if (override?.forms?.length) {
+        if (Array.isArray(pokemon.forms) && pokemon.forms.length) {
+            forms = pokemon.forms;
+
+        } else if (override?.forms?.length) {
 
             forms = override.forms.map(form => ({
                 id: form.id,
@@ -387,7 +409,7 @@ const PokemonAPI = (() => {
         return {
             ...pokemon,
             forms,
-            smogon: override?.smogon || pokemon.id
+            smogon: override?.smogon || pokemon.smogon || pokemon.id
         };
     }
 

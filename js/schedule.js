@@ -61,7 +61,7 @@ function renderSchedule(players, weeks, container) {
         const sprite = document.createElement("img");
         sprite.className = "player-sprite";
         sprite.src =
-            `https://play.pokemonshowdown.com/sprites/trainers/${player.sprite}`;
+            `assets/images/sprites/trainers/${player.sprite}`;
         sprite.alt = "";
 
         // Trainer name
@@ -208,7 +208,7 @@ function createMatchupRow(week, opponent) {
 
     const opponentSprite = document.createElement("img");
     opponentSprite.src =
-        `https://play.pokemonshowdown.com/sprites/trainers/${opponent.sprite}`;
+        `assets/images/sprites/trainers/${opponent.sprite}`;
     opponentSprite.alt = "";
 
     const opponentName = document.createElement("span");

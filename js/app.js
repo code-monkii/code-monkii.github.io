@@ -40,7 +40,7 @@ async function loadPlayers() {
                     <!-- Player sprite will be loaded from player.sprite -->
                     <img
                         class="player-sprite"
-                        src="https://play.pokemonshowdown.com/sprites/trainers/${player.sprite}"
+                        src="assets/images/sprites/trainers/${player.sprite}"
                         alt="${player.name}"
                     >
 
