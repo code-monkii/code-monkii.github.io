@@ -316,14 +316,22 @@
 }
 
 .pokemon-ability-button.banned {
-    border-color: var(--effectiveness-weak, #d16969);
-    color: var(--effectiveness-weak, #d16969);
+    background: var(--color-surface-pink);
+    border-color: var(--color-red-light);
+    color: var(--color-red-light);
 }
 
 .pokemon-ability-button:hover,
 .pokemon-ability-button.active {
     background: var(--color-pink);
     border-color: var(--color-border);
+}
+
+.pokemon-ability-button.banned:hover,
+.pokemon-ability-button.banned.active {
+    background: var(--color-red-dark);
+    border-color: var(--color-red-light);
+    color: var(--color-text);
 }
 
 .pokemon-ability-description {
@@ -415,4 +423,8 @@
     background: var(--color-pink);
 
     transform: translateY(-2px);
+}
+
+.pokemon-slot:not(.expanded) .pokemon-smogon-link {
+    display: none;
 }

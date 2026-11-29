@@ -142,6 +142,7 @@ async function loadTeam(player, container) {
 
     const team = player.team || [];
     const bannedMegaPokemonIds = await getBannedMegaPokemonIds();
+    const bannedAbilities = await getBannedAbilities();
     const loadedPokemon = [];
     const megaControllers = [];
 
@@ -252,7 +253,8 @@ async function loadTeam(player, container) {
                             updatePokemonCard(
                                 slot,
                                 activePokemon,
-                                megaButton
+                                megaButton,
+                                bannedAbilities
                             );
 
                             createDefensiveChart(
@@ -325,7 +327,8 @@ async function loadTeam(player, container) {
                 updatePokemonCard(
                     slot,
                     pokemon,
-                    megaButton
+                    megaButton,
+                    bannedAbilities
                 );
 
                 slot.addEventListener("click", () => {
@@ -415,7 +418,7 @@ function restorePokemonSlotOrder(container) {
  * This function is used both for the original Pokémon and for
  * alternate forms such as Mega Evolutions.
  */
-function updatePokemonCard(slot, pokemon, megaButton) {
+function updatePokemonCard(slot, pokemon, megaButton, bannedAbilities) {
 
     const previousSprite = slot.querySelector(".pokemon-sprite")?.src;
 
@@ -553,15 +556,28 @@ function updatePokemonCard(slot, pokemon, megaButton) {
 
         abilityContainer.className = "pokemon-ability-container";
 
+        console.log("Ability:", ability);
+        console.log("Banned abilities:", [...bannedAbilities]);
+
+        //Check whether the ability is banned
+        const isBanned = bannedAbilities.has(ability.name)
+
+
+
         // Clickable ability name
         const abilityButton = document.createElement("button");
 
         abilityButton.className = "pokemon-ability-button";
         abilityButton.type = "button";
 
+        if (isBanned) {
+            abilityButton.classList.add("banned");
+        }
+
         abilityButton.textContent =
             ability.displayName +
-            (ability.isHidden ? " (Hidden)" : "");
+            (ability.isHidden ? " (Hidden)" : "") +
+            (isBanned ? " (Banned)" : "");
 
         // Ability description
         const abilityDescription = document.createElement("div");
@@ -569,10 +585,6 @@ function updatePokemonCard(slot, pokemon, megaButton) {
         abilityDescription.className = "pokemon-ability-description";
         abilityDescription.hidden = true;
 
-        //const shortEffect = document.createElement("p");
-
-        //shortEffect.className = "ability-short-effect";
-        //shortEffect.textContent = ability.shortEffect;
 
         const fullEffect = document.createElement("p");
 
@@ -625,6 +637,8 @@ function updatePokemonCard(slot, pokemon, megaButton) {
 
 
     details.appendChild(abilities);
+    details.appendChild(smogonLink);
+
         /*
      * Assemble Pokémon card.
      *
@@ -640,13 +654,13 @@ function updatePokemonCard(slot, pokemon, megaButton) {
     summary.appendChild(name);
     summary.appendChild(types);
 
+
     if (megaButton) {
         summary.appendChild(megaButton);
     }
 
     slot.appendChild(summary);
     slot.appendChild(details);
-    details.appendChild(smogonLink);
 }
 
 
@@ -907,6 +921,14 @@ function createDefensiveChart(team, megaControllers = []) {
     };
 }
 
+function normalizeId(identifier) {
+    return String(identifier)
+        .trim()
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/\s+/g, "-");
+}
+
 function normalizeMegaFormId(identifier) {
     return identifier
         .trim()
@@ -936,6 +958,29 @@ async function getBannedMegaPokemonIds() {
     } catch (error) {
 
         console.warn("Could not load the banned Mega Pokémon list.", error);
+        return new Set();
+    }
+}
+
+async function getBannedAbilities() {
+
+    try {
+
+        const response = await fetch("data/rules.json");
+
+        if (!response.ok) {
+            throw new Error(`Could not load rules.json: ${response.status}`);
+        }
+
+        const rules = await response.json();
+
+        return new Set(
+            (rules["abilities"] || []).map(ability => ability.id)
+        );
+
+    } catch (error) {
+
+        console.warn("Could not load the banned abilities list.", error);
         return new Set();
     }
 }

@@ -25,6 +25,10 @@
     --color-yellow: #8c7935;
     --color-peach: #8f624e;
 
+
+    --color-red-dark: #8b0000;
+    --color-red-light: #ff4d4d;
+
     /* Pokémon type colours */
     --type-electric: #8c7935;
     --type-fire: #a85f4e;
@@ -47,7 +51,7 @@
 
     /* Pokémon type text colours */
     --type-electric-light: #f4d35e;
-    --type-fire-light:     #d18b7b;
+    --type-fire-light:     #faa0a0;
     --type-water-light:    #79b4c5;
     --type-grass-light:    #9cd1ae;
     --type-fairy-light:    #f0acc4;

@@ -45,11 +45,11 @@
     ],
     "abilities": [
         {
-            "id": "sandveil",
+            "id": "sand-veil",
             "name": "Sand Veil"
         },
         {
-            "id": "snowcloak",
+            "id": "snow-cloak",
             "name": "Snow Cloak"
         },
         {
