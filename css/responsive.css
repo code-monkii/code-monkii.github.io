@@ -362,7 +362,21 @@
     }
 
     .type-chart-table {
-        min-width: 500px;
+        min-width: 720px;
+    }
+
+    .type-chart-table thead th:first-child {
+        width: 48px;
+        min-width: 48px;
+        padding: 2px;
+        font-size: 8px;
+    }
+
+    .type-chart-table tbody th {
+        width: 48px;
+        min-width: 48px;
+        padding: 3px 2px;
+        font-size: 9px;
     }
 
     .type-chart-header {
@@ -437,4 +451,42 @@
     .team-overview-list {
         grid-template-columns: repeat(9, minmax(0, 1fr));
     }
+}
+
+/* Mobile styles for defensive chart */
+@media (max-width: 600px) {
+    .type-chart-wrapper {
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        overscroll-behavior-x: contain;
+    }
+
+    .type-chart-table {
+        min-width: 720px;
+    }
+
+    .type-chart-table thead th:first-child {
+        width: 48px;
+        min-width: 48px;
+        padding: 2px;
+        font-size: 8px;
+    }
+
+    .type-chart-table tbody th {
+        width: 48px;
+        min-width: 48px;
+        padding: 3px 2px;
+        font-size: 9px;
+    }
+
+    .type-chart-full-name {
+        display: none;
+    }
+
+    .type-chart-short-name {
+        display: inline;
+    }
+
+    
 }

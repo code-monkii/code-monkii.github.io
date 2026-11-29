@@ -136,6 +136,61 @@ async function loadPlayer() {
     }
 }
 
+function normalizeId(identifier) {
+    return String(identifier)
+        .trim()
+        .toLowerCase()
+        .replace(/[‘’']/g, "")
+        .replace(/\s+/g, "-");
+}
+
+function normalizeMegaFormId(identifier) {
+    return String(identifier)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/-megax$/, "-mega-x")
+        .replace(/-megay$/, "-mega-y")
+        .replace(/-megaz$/, "-mega-z");
+}
+
+async function getBannedMegaPokemonIds() {
+    try {
+        const response = await fetch("data/rules.json");
+
+        if (!response.ok) {
+            throw new Error(`Could not load rules.json: ${response.status}`);
+        }
+
+        const rules = await response.json();
+
+        return new Set(
+            (rules["mega-pokemon"] || []).map(normalizeMegaFormId)
+        );
+    } catch (error) {
+        console.warn("Could not load the banned Mega Pokémon list.", error);
+        return new Set();
+    }
+}
+
+async function getBannedAbilities() {
+    try {
+        const response = await fetch("data/rules.json");
+
+        if (!response.ok) {
+            throw new Error(`Could not load rules.json: ${response.status}`);
+        }
+
+        const rules = await response.json();
+
+        return new Set(
+            (rules["abilities"] || []).map(ability => ability.id)
+        );
+    } catch (error) {
+        console.warn("Could not load the banned abilities list.", error);
+        return new Set();
+    }
+}
 
 // Load the player's Pokémon and generate their defensive chart
 async function loadTeam(player, container) {
@@ -180,6 +235,7 @@ async function loadTeam(player, container) {
 
         slot.className = "pokemon-slot pokemon-loading";
         slot.dataset.originalIndex = i;
+        slot.dataset.pokemonId = normalizeId(pokemonId);
         slot.textContent = "Loading...";
 
         container.appendChild(slot);
@@ -258,7 +314,7 @@ async function loadTeam(player, container) {
                             );
 
                             createDefensiveChart(
-                                loadedPokemon,
+                                loadedPokemon.filter(Boolean),
                                 megaControllers
                             );
 
@@ -336,6 +392,7 @@ async function loadTeam(player, container) {
                 );
 
                 slot.addEventListener("click", () => {
+
                     const details = slot.querySelector(".pokemon-details");
                     if (!details) return;
 
@@ -781,328 +838,308 @@ function updatePokemonCard(slot, pokemon, megaButton, bannedAbilities) {
 }
 
 
-/*
- * Build the defensive type chart
- */
+/* =========================
+   DEFENSIVE CHART (SHARED MODULE)
+========================= */
+const playerDefensiveChartScrollState = { left: 0 };
+const playerHiddenChartPokemonIds = new Set();
+
 function createDefensiveChart(team, megaControllers = []) {
-
-    const container = document.getElementById(
-        "defensive-chart-container"
-    );
-
-    const toggleButton = document.getElementById("toggle-chart");
-
-    if (!container || !toggleButton) {
-        return;
-    }
-
-    const existingWrapper = container.querySelector(".type-chart-wrapper");
-
-    if (existingWrapper) {
-        if (!existingWrapper.dataset.scrollTrackingAttached) {
-            existingWrapper.dataset.scrollTrackingAttached = "true";
-
-            existingWrapper.addEventListener("scroll", () => {
-                if (existingWrapper.dataset.restoring !== "true") {
-                    defensiveChartScrollLeft = existingWrapper.scrollLeft;
-                }
-            }, { passive: true });
-        }
-
-        if (existingWrapper.scrollLeft > 0) {
-            defensiveChartScrollLeft = existingWrapper.scrollLeft;
-        }
-    }
-
-    const previousScrollLeft = defensiveChartScrollLeft;
-    const previousWindowScrollX = window.scrollX;
-    const previousWindowScrollY = window.scrollY;
-
-    const previousChartSprites = Array.from(
-        container.querySelectorAll(".type-chart-pokemon-heading img"),
-        image => image.src
-    );
-
-    // All 18 attacking types
-    const attackingTypes = [
-        "normal",
-        "fire",
-        "water",
-        "electric",
-        "grass",
-        "ice",
-        "fighting",
-        "poison",
-        "ground",
-        "flying",
-        "psychic",
-        "bug",
-        "rock",
-        "ghost",
-        "dragon",
-        "dark",
-        "steel",
-        "fairy"
-    ];
-
-    // Display names for type labels
-    const formatType = type =>
-        type.charAt(0).toUpperCase() + type.slice(1);
-
-    // Create the chart table
-    const table = document.createElement("table");
-
-    table.className = "type-chart-table";
-
-    // Header row
-    const thead = document.createElement("thead");
-    const headerRow = document.createElement("tr");
-
-    const typeHeading = document.createElement("th");
-
-    typeHeading.textContent = "ATTACKING TYPE";
-
-    headerRow.appendChild(typeHeading);
-
-    team.forEach((pokemon, chartIndex) => {
-
-        const heading = document.createElement("th");
-        heading.className = "type-chart-pokemon-heading";
-
-        const sprite = createPokemonSprite(
+    return DefensiveChart.render({
+        container: document.getElementById("defensive-chart-container"),
+        toggleButton: document.getElementById("toggle-chart"),
+        team,
+        megaControllers,
+        scrollState: playerDefensiveChartScrollState,
+        hiddenPokemonIds: playerHiddenChartPokemonIds,
+        onVisibilityChange: () => createDefensiveChart(team, megaControllers),
+        spriteFactory: (pokemon, previousSprite) => createPokemonSprite(
             pokemon,
             "type-chart-sprite",
-            previousChartSprites[chartIndex]
-        );
-
-        const name = document.createElement("span");
-        name.className = "type-chart-pokemon-name";
-        name.textContent = pokemon.name;
-
-        heading.appendChild(sprite);
-
-
-        // Add a Mega toggle when this Pokémon has Mega forms
-        const megaController = megaControllers[chartIndex];
-
-        if (megaController) {
-
-            const megaButton = document.createElement("button");
-
-            megaButton.className = "type-chart-mega-toggle";
-            megaButton.type = "button";
-            megaButton.title = `Toggle Mega Evolution for ${pokemon.name}`;
-            megaButton.setAttribute(
-                "aria-label",
-                `Toggle Mega Evolution for ${pokemon.name}`
-            );
-
-            megaButton.innerHTML = `
-                <img
-                    src="assets/images/mega-icon.png"
-                    alt=""
-                >
-            `;
-
-            megaButton.addEventListener("click", async event => {
-
-                event.stopPropagation();
-
-                const chartWrapper = megaButton.closest(".type-chart-wrapper");
-                if (chartWrapper) {
-                    defensiveChartScrollLeft = chartWrapper.scrollLeft;
-                }
-
-                megaButton.disabled = true;
-
-                try {
-                    await megaController.toggle();
-                } finally {
-                    megaButton.disabled = false;
-                }
-            });
-
-            heading.appendChild(megaButton);
-        }
-
-        headerRow.appendChild(heading);
+            previousSprite
+        )
     });
+}
 
-    thead.appendChild(headerRow);
-    table.appendChild(thead);
+/* Legacy implementation retained only for reference. */
+const LegacyPlayerDefensiveChart = (() => {
+    function normalizeId(identifier) {
+        return String(identifier)
+            .trim()
+            .toLowerCase()
+            .replace(/[‘’']/g, "")
+            .replace(/\s+/g, "-");
+    }
 
-    // Chart body
-    const tbody = document.createElement("tbody");
+    function normalizeMegaFormId(identifier) {
+        return String(identifier)
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/-megax$/, "-mega-x")
+            .replace(/-megay$/, "-mega-y")
+            .replace(/-megaz$/, "-mega-z");
+    }
 
-    attackingTypes.forEach(attackingType => {
+    async function getBannedMegaPokemonIds() {
 
-        const row = document.createElement("tr");
+        try {
 
-        const typeCell = document.createElement("th");
+            const response = await fetch("data/rules.json");
 
-        typeCell.textContent = formatType(attackingType);
-        typeCell.className = `type-chart-type type-${attackingType}`;
-
-        row.appendChild(typeCell);
-
-        team.forEach(pokemon => {
-
-            const cell = document.createElement("td");
-
-            const defendingTypes = pokemon.types.map(
-                type => type.name
-            );
-
-            const multiplier = TypeChart.getMultiplier(
-                attackingType,
-                defendingTypes
-            );
-
-            const value = document.createElement("span");
-
-            value.className = "type-chart-cell";
-
-            if (multiplier === 0) {
-
-                value.textContent = "0×";
-                value.classList.add("effectiveness-immune");
-
-            } else if (multiplier < 1) {
-
-                value.textContent = `${multiplier}×`;
-                value.classList.add("effectiveness-resist");
-
-            } else if (multiplier > 1) {
-
-                value.textContent = `${multiplier}×`;
-                value.classList.add("effectiveness-weak");
-
-            } else {
-
-                value.textContent = "1×";
-                value.classList.add("effectiveness-neutral");
+            if (!response.ok) {
+                throw new Error(`Could not load rules.json: ${response.status}`);
             }
 
-            cell.appendChild(value);
-            row.appendChild(cell);
-        });
+            const rules = await response.json();
 
-        tbody.appendChild(row);
-    });
+            return new Set(
+                (rules["mega-pokemon"] || []).map(normalizeMegaFormId)
+            );
 
-    table.appendChild(tbody);
+        } catch (error) {
 
-    // Add table to a scrollable wrapper
-    const wrapper = existingWrapper || document.createElement("div");
-
-    wrapper.className = "type-chart-wrapper";
-    wrapper.replaceChildren(table);
-
-    if (!existingWrapper) {
-        container.replaceChildren(wrapper);
+            console.warn("Could not load the banned Mega Pokémon list.", error);
+            return new Set();
+        }
     }
 
-    wrapper.dataset.restoring = "true";
+    async function getBannedAbilities() {
 
-    const restoreChartPosition = () => {
-        wrapper.scrollLeft = previousScrollLeft;
-        defensiveChartScrollLeft = previousScrollLeft;
-    };
+        try {
 
-    restoreChartPosition();
+            const response = await fetch("data/rules.json");
 
-    requestAnimationFrame(() => {
-        restoreChartPosition();
+            if (!response.ok) {
+                throw new Error(`Could not load rules.json: ${response.status}`);
+            }
 
-        requestAnimationFrame(() => {
+            const rules = await response.json();
+
+            return new Set(
+                (rules["abilities"] || []).map(ability => ability.id)
+            );
+
+        } catch (error) {
+
+            console.warn("Could not load the banned abilities list.", error);
+            return new Set();
+        }
+    }
+
+    let defensiveChartScrollLeft = 0;
+
+    /* =========================
+       DEFENSIVE CHART MODULE
+    ========================= */
+
+    const DefensiveChart = (() => {
+        const createTable = (team, attackingTypes, previousChartSprites) => {
+            // Create the chart table
+            const table = document.createElement("table");
+
+            table.className = "type-chart-table";
+
+            // Header row
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+
+            const typeHeading = document.createElement("th");
+
+            typeHeading.textContent = "ATTACKING TYPE";
+
+            headerRow.appendChild(typeHeading);
+
+            team.forEach((pokemon, chartIndex) => {
+
+                const heading = document.createElement("th");
+                heading.className = "type-chart-pokemon-heading";
+
+                const sprite = createPokemonSprite(
+                    pokemon,
+                    "type-chart-sprite",
+                    previousChartSprites[chartIndex]
+                );
+
+
+
+                heading.appendChild(sprite);
+
+
+                // Add a Mega toggle when this Pokémon has Mega forms
+                const megaController = megaControllers[chartIndex];
+
+                if (megaController) {
+
+                    const megaButton = document.createElement("button");
+
+                    megaButton.className = "type-chart-mega-toggle";
+                    megaButton.type = "button";
+                    megaButton.title = `Toggle Mega Evolution for ${pokemon.name}`;
+                    megaButton.setAttribute(
+                        "aria-label",
+                        `Toggle Mega Evolution for ${pokemon.name}`
+                    );
+
+                    megaButton.innerHTML = `
+                        <img
+                            src="assets/images/mega-icon.png"
+                            alt=""
+                        >
+                    `;
+
+                    megaButton.addEventListener("click", async event => {
+
+                        event.stopPropagation();
+
+                        const chartWrapper = megaButton.closest(".type-chart-wrapper");
+                        if (chartWrapper) {
+                            defensiveChartScrollLeft = chartWrapper.scrollLeft;
+                        }
+
+                        megaButton.disabled = true;
+
+                        try {
+                            await megaController.toggle();
+                        } finally {
+                            megaButton.disabled = false;
+                        }
+                    });
+
+                    heading.appendChild(megaButton);
+                }
+
+                headerRow.appendChild(heading);
+            });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            return table;
+        };
+
+        const createBody = (team, attackingTypes) => {
+            const tbody = document.createElement("tbody");
+
+            attackingTypes.forEach(attackingType => {
+
+                const row = document.createElement("tr");
+
+                const typeCell = document.createElement("th");
+
+                typeCell.textContent = formatType(attackingType);
+                typeCell.className = `type-chart-type type-${attackingType}`;
+
+                row.appendChild(typeCell);
+
+                team.forEach(pokemon => {
+
+                    const cell = document.createElement("td");
+
+                    const defendingTypes = pokemon.types.map(
+                        type => type.name
+                    );
+
+                    const multiplier = TypeChart.getMultiplier(
+                        attackingType,
+                        defendingTypes
+                    );
+
+                    const value = document.createElement("span");
+
+                    value.className = "type-chart-cell";
+
+                    if (multiplier === 0) {
+
+                        value.textContent = "0×";
+                        value.classList.add("effectiveness-immune");
+
+                    } else if (multiplier < 1) {
+
+                        value.textContent = `${multiplier}×`;
+                        value.classList.add("effectiveness-resist");
+
+                    } else if (multiplier > 1) {
+
+                        value.textContent = `${multiplier}×`;
+                        value.classList.add("effectiveness-weak");
+
+                    } else {
+
+                        value.textContent = "1×";
+                        value.classList.add("effectiveness-neutral");
+                    }
+
+                    cell.appendChild(value);
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+
+            return tbody;
+        };
+
+        const render = ({ container, toggleButton, team, megaControllers, scrollState, spriteFactory }) => {
+            const previousScrollLeft = scrollState.left;
+            const previousChartSprites = Array.from(
+                container.querySelectorAll(".type-chart-pokemon-heading img"),
+                image => image.src
+            );
+
+            const table = createTable(team, previousChartSprites);
+            const body = createBody(team, attackingTypes);
+
+            table.appendChild(body);
+
+            // Add table to a scrollable wrapper
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "type-chart-wrapper";
+            wrapper.replaceChildren(table);
+
+            container.replaceChildren(wrapper);
+
+            wrapper.dataset.restoring = "true";
+
+            const restoreChartPosition = () => {
+                wrapper.scrollLeft = previousScrollLeft;
+                defensiveChartScrollLeft = previousScrollLeft;
+            };
+
             restoreChartPosition();
 
-            window.setTimeout(() => {
+            requestAnimationFrame(() => {
                 restoreChartPosition();
-                delete wrapper.dataset.restoring;
-            }, 100);
-        });
-    });
 
-    // Toggle chart visibility
-    toggleButton.onclick = () => {
+                requestAnimationFrame(() => {
+                    restoreChartPosition();
 
-        const isHidden = container.hidden;
+                    window.setTimeout(() => {
+                        restoreChartPosition();
+                        delete wrapper.dataset.restoring;
+                    }, 100);
+                });
+            });
 
-        container.hidden = !isHidden;
+            // Toggle chart visibility
+            toggleButton.onclick = () => {
 
-        toggleButton.textContent = isHidden
-            ? "HIDE DEFENSIVE TYPE CHART"
-            : "VIEW DEFENSIVE TYPE CHART";
+                const isHidden = container.hidden;
 
-    };
-}
+                container.hidden = !isHidden;
 
-function normalizeId(identifier) {
-    return String(identifier)
-        .trim()
-        .toLowerCase()
-        .replace(/['’]/g, "")
-        .replace(/\s+/g, "-");
-}
+                toggleButton.textContent = isHidden
+                    ? "HIDE DEFENSIVE TYPE CHART"
+                    : "VIEW DEFENSIVE TYPE CHART";
 
-function normalizeMegaFormId(identifier) {
-    return identifier
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/-megax$/, "-mega-x")
-        .replace(/-megay$/, "-mega-y")
-        .replace(/-megaz$/, "-mega-z");
-}
+            };
+        };
 
-async function getBannedMegaPokemonIds() {
-
-    try {
-
-        const response = await fetch("data/rules.json");
-
-        if (!response.ok) {
-            throw new Error(`Could not load rules.json: ${response.status}`);
-        }
-
-        const rules = await response.json();
-
-        return new Set(
-            (rules["mega-pokemon"] || []).map(normalizeMegaFormId)
-        );
-
-    } catch (error) {
-
-        console.warn("Could not load the banned Mega Pokémon list.", error);
-        return new Set();
-    }
-}
-
-async function getBannedAbilities() {
-
-    try {
-
-        const response = await fetch("data/rules.json");
-
-        if (!response.ok) {
-            throw new Error(`Could not load rules.json: ${response.status}`);
-        }
-
-        const rules = await response.json();
-
-        return new Set(
-            (rules["abilities"] || []).map(ability => ability.id)
-        );
-
-    } catch (error) {
-
-        console.warn("Could not load the banned abilities list.", error);
-        return new Set();
-    }
-}
-
-let defensiveChartScrollLeft = 0;
-
+        return {
+            render
+        };
+    })();
+})();
 
 document.addEventListener("DOMContentLoaded", loadPlayer);
