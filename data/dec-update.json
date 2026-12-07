@@ -1,0 +1,74 @@
+{
+    "items": [
+        {
+            "id": "choice-band",
+            "name": "Choice Band"
+        },
+        {
+            "id": "choice-specs",
+            "name": "Choice Specs"
+        },
+        {
+            "id": "assault-vest",
+            "name": "Assault Vest"
+        },
+        {
+            "id": "weakness-policy",
+            "name": "Weakness Policy"
+        },
+        {
+            "id": "toxic-orb",
+            "name": "Toxic Orb"
+        },
+        {
+            "id": "flame-orb",
+            "name": "Flame Orb"
+        },
+        {
+            "id": "adrenaline-orb",
+            "name": "Adrenaline Orb"
+        },
+        {
+            "id": "mirror-herb",
+            "name": "Mirror Herb"
+        }
+    ],
+    "pokemon": [
+        "grumpig",
+        "flygon",
+        "zangoose",
+        "seviper",
+        "kecleon",
+        "regirock",
+        "regice",
+        "registeel",
+        "latias",
+        "latios",
+        "porygon-z",
+        "heatran",
+        "regigigas",
+        "cryogonal",
+        "cobalion",
+        "terrakion",
+        "virizion",
+        "greninja-battle-bond",
+        "regieleki",
+        "regidrago",
+        "grafaiai",
+        "flamigo",
+        "dondozo",
+        "tatsugiri-curly",
+        "tatsugiri-droopy",
+        "tatsugiri-stretchy"
+    ],
+
+    "mega-pokemon": [
+        "latias-mega",
+        "latios-mega",
+        "heatran-mega",
+        "tatsugiri-curly-mega",
+        "tatsugiri-droopy-mega",
+        "tatsugiri-stretchy-mega"
+    ]
+
+}

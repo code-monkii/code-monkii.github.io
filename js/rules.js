@@ -4,11 +4,12 @@
 
 async function loadRules() {
     try {
-        const response = await fetch("data/rules.json");
+        const rulesFile = document.body.dataset.rulesFile || "data/rules.json";
+        const response = await fetch(rulesFile);
 
         if (!response.ok) {
             throw new Error(
-                `Could not load rules.json: ${response.status}`
+                `Could not load ${rulesFile}: ${response.status}`
             );
         }
 
@@ -196,63 +197,282 @@ async function renderPokemonList(pokemonIds, containerId) {
     container.innerHTML = "";
 
     await Promise.all(
-        pokemonIds.map(async pokemonId => {
+        pokemonIds.map(async (pokemonId, index) => {
 
             const card = document.createElement("div");
-            card.className = "banlist-entry";
+            card.className = "pokemon-slot pokemon-filled";
+            card.dataset.originalIndex = index;
+            card.dataset.pokemonId = normalizePokemonApiId(pokemonId);
 
             const sprite = document.createElement("img");
-            sprite.className = "banlist-sprite";
+            sprite.className = "pokemon-sprite";
             sprite.alt = formatPokemonName(pokemonId);
-            sprite.src = "/assets/images/missingno.png";
+            sprite.src = "assets/images/missingno.png";
 
             const name = document.createElement("span");
+            name.className = "pokemon-slot-name";
             name.textContent = formatPokemonName(pokemonId);
 
-            card.appendChild(sprite);
-            card.appendChild(name);
+            const types = document.createElement("span");
+            types.className = "pokemon-types";
+
+            const summary = document.createElement("button");
+            summary.className = "pokemon-card-summary pokemon-card-toggle";
+            summary.type = "button";
+            summary.setAttribute("aria-expanded", "false");
+            summary.setAttribute(
+                "aria-label",
+                `Show details for ${name.textContent}`
+            );
+            summary.appendChild(sprite);
+            summary.appendChild(name);
+            summary.appendChild(types);
+
+            const details = document.createElement("div");
+            details.className = "pokemon-details";
+            details.hidden = true;
+            details.textContent = "Loading details...";
+
+            card.appendChild(summary);
+            card.appendChild(details);
             container.appendChild(card);
 
-            try {
+            summary.addEventListener("click", () => {
+                const isOpen = !details.hidden;
+                details.hidden = isOpen;
+                card.classList.toggle("expanded", !isOpen);
+                summary.setAttribute("aria-expanded", String(!isOpen));
+                summary.setAttribute(
+                    "aria-label",
+                    `${isOpen ? "Show" : "Hide"} details for ${name.textContent}`
+                );
 
-                const normalizedId = normalizePokemonApiId(pokemonId);
-
-                if (typeof DataStore !== "undefined") {
-                    const cachedPokemon = await DataStore.getPokemon(normalizedId);
-
-                    if (cachedPokemon?.sprite) {
-                        sprite.src = cachedPokemon.sprite;
-                        return;
-                    }
+                if (isOpen) {
+                    restorePokemonCardOrder(container);
+                    return;
                 }
 
+                const expandedCards = Array.from(
+                    container.querySelectorAll(".pokemon-slot.expanded")
+                );
+                const lastExpanded = expandedCards[expandedCards.length - 1];
+
+                if (lastExpanded) {
+                    lastExpanded.after(card);
+                } else {
+                    container.prepend(card);
+                }
+
+                requestAnimationFrame(() => {
+                    card.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                });
+            });
+
+            try {
+                const normalizedId = normalizePokemonApiId(pokemonId);
                 const localSprite = `assets/images/sprites/pokemon/${normalizedId}.png`;
+                let localSpriteLoaded = false;
+                let pokemonData = null;
 
-                const localImage = new Image();
-
-                localImage.onload = () => {
-                    sprite.src = localSprite;
+                sprite.onload = () => {
+                    localSpriteLoaded = sprite.src.endsWith(localSprite);
                 };
-
-                localImage.onerror = async () => {
-                    const pokemon = await PokemonAPI.getPokemon(normalizedId);
-
-                    if (pokemon.sprite) {
-                        sprite.src = pokemon.sprite;
-                    }
+                sprite.onerror = () => {
+                    sprite.src = pokemonData?.sprite || "assets/images/missingno.png";
                 };
+                sprite.src = localSprite;
 
-                localImage.src = localSprite;
+                pokemonData = await PokemonAPI.getPokemon(normalizedId);
+
+                if (!localSpriteLoaded && pokemonData.sprite) {
+                    sprite.src = pokemonData.sprite;
+                }
+
+                name.textContent = pokemonData.name || formatPokemonName(pokemonId);
+                summary.setAttribute(
+                    "aria-label",
+                    `Show details for ${name.textContent}`
+                );
+                renderPokemonTypes(pokemonData.types || [], types);
+                renderPokemonDetails(pokemonData, details);
 
             } catch (error) {
-
                 console.warn(
-                    `Could not load API sprite for ${pokemonId}:`,
+                    `Could not load details for ${pokemonId}:`,
                     error
                 );
+                details.textContent = "Pokémon details are unavailable.";
             }
         })
     );
+}
+
+function restorePokemonCardOrder(container) {
+    const cards = Array.from(container.children);
+    const expandedCards = cards.filter(card =>
+        card.classList.contains("expanded")
+    );
+    const collapsedCards = cards
+        .filter(card => !card.classList.contains("expanded"))
+        .sort((a, b) =>
+            Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex)
+        );
+
+    [...expandedCards, ...collapsedCards].forEach(card => {
+        container.appendChild(card);
+    });
+}
+
+function renderPokemonTypes(pokemonTypes, container) {
+    container.innerHTML = "";
+
+    pokemonTypes.forEach(type => {
+        const label = document.createElement("span");
+        label.className = `pokemon-type type-${type.name}`;
+        label.textContent = type.displayName;
+        container.appendChild(label);
+    });
+}
+
+function getRulesStatColor(value) {
+    const stops = [
+        { value: 0, color: [255, 0, 0] },
+        { value: 60, color: [255, 50, 0] },
+        { value: 95, color: [255, 228, 0] },
+        { value: 130, color: [102, 255, 0] },
+        { value: 255, color: [102, 255, 0] }
+    ];
+
+    let lower = stops[0];
+    let upper = stops[stops.length - 1];
+
+    for (let i = 0; i < stops.length - 1; i++) {
+        if (value <= stops[i + 1].value) {
+            lower = stops[i];
+            upper = stops[i + 1];
+            break;
+        }
+    }
+
+    const progress = (value - lower.value) / (upper.value - lower.value);
+    const rgb = lower.color.map((channel, index) =>
+        Math.round(channel + (upper.color[index] - channel) * progress)
+    );
+
+    return `rgb(${rgb.join(", ")})`;
+}
+
+function renderPokemonDetails(pokemon, container) {
+    container.innerHTML = "";
+
+    const statsHeading = document.createElement("h4");
+    statsHeading.textContent = "BASE STATS";
+    container.appendChild(statsHeading);
+
+    const stats = document.createElement("div");
+    stats.className = "pokemon-stats";
+
+    const statNames = [
+        ["hp", "HP"],
+        ["attack", "ATK"],
+        ["defense", "DEF"],
+        ["special-attack", "SP. ATK"],
+        ["special-defense", "SP. DEF"],
+        ["speed", "SPEED"]
+    ];
+
+    statNames.forEach(([key, label]) => {
+        const value = Number(pokemon.stats?.[key]) || 0;
+        const stat = document.createElement("div");
+        stat.className = "pokemon-stat";
+        stat.innerHTML = `
+            <div class="pokemon-stat-label">
+                <span>${label}</span>
+                <strong>${value}</strong>
+            </div>
+            <div
+                class="pokemon-stat-bar"
+                role="progressbar"
+                aria-label="${label}: ${value}"
+                aria-valuemin="0"
+                aria-valuemax="255"
+                aria-valuenow="${value}"
+            >
+                <span
+                    style="
+                        width: ${Math.min(100, Math.max(0, value / 255 * 100))}%;
+                        background-color: ${getRulesStatColor(value)};
+                    "
+                ></span>
+            </div>
+        `;
+        stats.appendChild(stat);
+    });
+
+    container.appendChild(stats);
+
+    const abilitiesHeading = document.createElement("h4");
+    abilitiesHeading.textContent = "POSSIBLE ABILITIES";
+    container.appendChild(abilitiesHeading);
+
+    const abilities = document.createElement("div");
+    abilities.className = "pokemon-abilities";
+
+    (pokemon.abilities || []).forEach(ability => {
+        const abilityContainer = document.createElement("div");
+        abilityContainer.className = "pokemon-ability-container";
+
+        const abilityButton = document.createElement("button");
+        abilityButton.className = "pokemon-ability-button";
+        abilityButton.type = "button";
+        abilityButton.textContent =
+            ability.displayName + (ability.isHidden ? " (Hidden)" : "");
+
+        const description = document.createElement("div");
+        description.className = "pokemon-ability-description";
+        description.hidden = true;
+
+        const effect = document.createElement("p");
+        effect.className = "ability-full-effect";
+        effect.textContent = ability.effect || "Description unavailable.";
+        description.appendChild(effect);
+
+        abilityButton.addEventListener("click", () => {
+            const isOpen = !description.hidden;
+
+            abilities.querySelectorAll(".pokemon-ability-description")
+                .forEach(entry => {
+                    entry.hidden = true;
+                });
+            abilities.querySelectorAll(".pokemon-ability-button")
+                .forEach(button => {
+                    button.classList.remove("active");
+                });
+
+            if (!isOpen) {
+                description.hidden = false;
+                abilityButton.classList.add("active");
+            }
+        });
+
+        abilityContainer.appendChild(abilityButton);
+        abilityContainer.appendChild(description);
+        abilities.appendChild(abilityContainer);
+    });
+
+    container.appendChild(abilities);
+
+    const smogonLink = document.createElement("a");
+    smogonLink.className = "pokemon-smogon-link";
+    smogonLink.href =
+        `https://www.smogon.com/dex/champions/pokemon/${pokemon.smogon || pokemon.id}/`;
+    smogonLink.target = "_blank";
+    smogonLink.rel = "noopener noreferrer";
+    smogonLink.textContent = "View on Smogon";
+    container.appendChild(smogonLink);
 }
 
 
@@ -322,11 +542,14 @@ async function fetchApiDescription(endpoint, id) {
 
         if (endpoint === "item") {
 
-            const englishEntry = data.effect_entries?.find(
+            const englishEffect = data.effect_entries?.find(
+                entry => entry.language.name === "en"
+            );
+            const englishFlavor = data.flavor_text_entries?.find(
                 entry => entry.language.name === "en"
             );
 
-            return englishEntry?.effect
+            return (englishEffect?.effect || englishFlavor?.text)
                 ?.replace(/\s+/g, " ")
                 .trim() || "Description unavailable.";
         }

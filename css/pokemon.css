@@ -161,6 +161,20 @@
     gap: 6px;
 }
 
+.pokemon-card-toggle {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pokemon-card-toggle:focus-visible {
+    outline: 2px solid var(--color-border);
+    outline-offset: 3px;
+}
+
 .pokemon-slot.expanded {
     grid-column: 1 / -1;
 

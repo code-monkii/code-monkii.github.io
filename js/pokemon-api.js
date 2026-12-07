@@ -239,7 +239,11 @@ const PokemonAPI = (() => {
         if (typeof DataStore !== "undefined" && !pokemonCache.has(pokemonId)) {
             const cachedPokemon = await DataStore.getPokemon(pokemonId);
 
-            if (cachedPokemon) {
+            if (
+                cachedPokemon?.types?.length &&
+                Object.keys(cachedPokemon.stats || {}).length &&
+                cachedPokemon.abilities?.length
+            ) {
                 pokemonCache.set(pokemonId, Promise.resolve(cachedPokemon));
             }
         }
