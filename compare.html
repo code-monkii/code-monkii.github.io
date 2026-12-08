@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Compare Trainers — Season 13 Champions OU</title>
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pokemon.css">
+    <link rel="stylesheet" href="css/type-chart.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/compare.css">
+</head>
+
+<body>
+
+    <div id="site-header"></div>
+
+    <main class="compare-page">
+
+        <section class="hero small-hero">
+
+            <div class="hero-text">
+                <h2>Trainer Comparison</h2>
+                <h3>Select two trainers to compare.</h3>
+            </div>
+
+        </section>
+
+        <section class="compare-page-section" aria-labelledby="compare-heading">
+
+            <div class="compare-controls">
+                <div>
+                    <label for="left-trainer-select">First trainer</label>
+                    <select id="left-trainer-select">
+                        <option value="">Select a trainer</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="right-trainer-select">Second trainer</label>
+                    <select id="right-trainer-select">
+                        <option value="">Select a trainer</option>
+                    </select>
+                </div>
+
+            </div>
+            <div class="section-heading">
+                <div>
+                    <h3>Overall Comparison</h3>
+                </div>
+            </div>
+
+            <div class="compare-rosters">
+                <article class="compare-roster" aria-labelledby="left-overall-name">
+                    <h2 id="left-overall-name">First trainer</h2>
+                    <div id="left-overall-defensive" class="compare-defensive-chart">
+                        <p></p>
+                    </div>
+                    <div id="left-overall-counts" class="compare-role-counts">
+                        <p></p>
+                    </div>
+                </article>
+
+                <article class="compare-roster" aria-labelledby="right-overall-name">
+                    <h2 id="right-overall-name">Second trainer</h2>
+                    <div id="right-overall-defensive" class="compare-defensive-chart">
+                        <p></p>
+                    </div>
+                    <div id="right-overall-counts" class="compare-role-counts">
+                        <p></p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h3>Speed Comparison</h3>
+                </div>
+            </div>
+            <div class="compare-rosters">
+                <article class="compare-roster" aria-labelledby="left-trainer-name">
+                    <h2 id="left-trainer-name">First trainer</h2>
+                    <div id="left-roster" class="compare-roster-pokemon">
+                        <p class="loading">Select a trainer to see their roster.</p>
+                    </div>
+                </article>
+
+                <article class="compare-roster" aria-labelledby="right-trainer-name">
+                    <h2 id="right-trainer-name">Second trainer</h2>
+                    <div id="right-roster" class="compare-roster-pokemon">
+                        <p class="loading">Select a trainer to see their roster.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <br>
+                    <h3>Role Comparison</h3>
+                </div>
+            </div>
+
+            <div class="compare-rosters">
+                <article class="compare-roster" aria-labelledby="left-role-name">
+                    <h2 id="left-role-name">First trainer</h2>
+                    <div id="left-role-counts" class="compare-role-counts">
+                        <p class="loading">Select two trainers to compare their roles.</p>
+                    </div>
+                    <div id="left-role-roster" class="compare-roster-pokemon">
+                        <p class="loading">Select a trainer to see their roster.</p>
+                    </div>
+                </article>
+
+                <article class="compare-roster" aria-labelledby="right-role-name">
+                    <h2 id="right-role-name">Second trainer</h2>
+                    <div id="right-role-counts" class="compare-role-counts">
+                        <p class="loading">Select two trainers to compare their roles.</p>
+                    </div>
+                    <div id="right-role-roster" class="compare-roster-pokemon">
+                        <p class="loading">Select a trainer to see their roster.</p>
+                    </div>
+                </article>
+            </div>
+
+        </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/data-store.js"></script>
+    <script src="js/pokemon-api.js"></script>
+    <script src="js/type-chart.js"></script>
+    <script src="js/defensive-chart.js"></script>
+    <script src="js/partials.js"></script>
+    <script src="js/pokemon-roles.js"></script>
+    <script src="js/compare.js"></script>
+
+</body>
+</html>

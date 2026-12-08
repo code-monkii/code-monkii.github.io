@@ -1,3 +1,31 @@
+const types = [
+    "normal", "fire", "water", "electric",
+    "grass", "ice", "fighting", "poison",
+    "ground", "flying", "psychic", "bug",
+    "rock", "ghost", "dragon", "dark",
+    "steel", "fairy"
+];
+
+const typeAbbreviations = {
+    normal: "NRM",
+    fire: "FIR",
+    water: "WTR",
+    electric: "ELE",
+    grass: "GRS",
+    ice: "ICE",
+    fighting: "FGT",
+    poison: "PSN",
+    ground: "GRN",
+    flying: "FLY",
+    psychic: "PSY",
+    bug: "BUG",
+    rock: "RCK",
+    ghost: "GHO",
+    dragon: "DRA",
+    dark: "DRK",
+    steel: "STL",
+    fairy: "FAI"
+};
 
 const TypeChart = (() => {
 
@@ -89,8 +117,38 @@ const TypeChart = (() => {
         return multiplier;
     }
 
+    function getTypeCounts(team) {
+        const countsByType = Object.fromEntries(
+            types.map(type => [type, { drafted: 0, weak: 0, resist: 0 }])
+        );
+
+        team.forEach(pokemon => {
+            pokemon.types.forEach(type => {
+                if (countsByType[type.name]) {
+                    countsByType[type.name].drafted++;
+                }
+            });
+
+            const defendingTypes = pokemon.types.map(type => type.name);
+
+            types.forEach(attackingType => {
+                const multiplier = getMultiplier(attackingType, defendingTypes);
+
+                if (multiplier > 1) {
+                    countsByType[attackingType].weak++;
+                } else if (multiplier > 0 && multiplier < 1) {
+                    countsByType[attackingType].resist++;
+                }
+            });
+        });
+
+        return countsByType;
+    }
+
+
     return {
-        getMultiplier
+        getMultiplier,
+        getTypeCounts
     };
 
 })();

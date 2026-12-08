@@ -193,6 +193,11 @@ main {
     color: var(--color-text-muted);
 }
 
+.hero.small-hero {
+    min-height: 200px;
+    max-height: 200px;
+}
+
 .description {
     margin-top: 25px;
 

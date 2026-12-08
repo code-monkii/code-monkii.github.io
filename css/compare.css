@@ -1,0 +1,320 @@
+/* Keep comparison-specific layout rules off the player pages. */
+.compare-page-section {
+    margin-top: 30px;
+}
+
+.compare-page .section-heading h1 {
+    font-size: clamp(24px, 3vw, 36px);
+}
+
+.compare-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: var(--color-surface-pink);
+    border: 3px solid var(--color-border);
+    box-shadow: 4px 4px 0 var(--color-lavender);
+}
+
+.compare-controls label {
+    display: block;
+    margin-bottom: 8px;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.compare-controls select {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: 0;
+    color: var(--color-text);
+    font: inherit;
+}
+
+.compare-controls select:focus-visible {
+    outline: 2px solid var(--color-pink-light);
+    outline-offset: 2px;
+}
+
+.compare-status {
+    min-height: 1.5em;
+    margin-top: 12px;
+
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.compare-status:empty {
+    display: none;
+}
+
+.compare-status.error {
+    color: var(--color-red-light);
+}
+
+.compare-rosters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+
+    margin-top: 12px;
+    margin-bottom: 20px;
+}
+
+.compare-roster {
+    min-width: 0;
+    padding: 20px;
+
+    background: var(--color-surface);
+    border: 3px solid var(--color-border);
+    box-shadow: 4px 4px 0 var(--color-lavender);
+}
+
+.compare-roster h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+
+    border-bottom: 2px solid var(--color-lavender);
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.compare-player-sprite {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+    background: var(--color-surface-lavender);
+    border: 2px solid var(--color-lavender);
+}
+
+.compare-roster-pokemon {
+    min-width: 0;
+}
+
+.compare-role-counts {
+    margin-bottom: 18px;
+}
+
+.compare-role-counts .team-overview-list {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.compare-role-counts ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 6px;
+
+    list-style: none;
+}
+
+.compare-role-count {
+    padding: 7px 9px;
+    background: var(--color-surface-lavender);
+    border: 1px solid var(--color-lavender);
+    font-size: 12px;
+}
+
+.compare-speed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    list-style: none;
+}
+
+.compare-speed-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) max-content 36px;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 12px;
+    background: var(--color-surface-lavender);
+    border: 1px solid var(--color-lavender);
+    position: relative;
+}
+
+.compare-role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    list-style: none;
+}
+
+.compare-role-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 12px;
+    background: var(--color-surface-lavender);
+    border: 1px solid var(--color-lavender);
+}
+
+.compare-role-row .compare-pokemon-info {
+    flex: 1;
+}
+
+.compare-role-row .pokemon-mega-toggle {
+    position: static;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    z-index: auto;
+}
+
+.compare-pokemon-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.compare-pokemon-sprite {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.compare-pokemon-text {
+    min-width: 0;
+}
+
+.compare-pokemon-types {
+    justify-content: flex-start;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.compare-pokemon-types .pokemon-type {
+    padding: 3px 6px;
+    font-size: 9px;
+}
+
+.compare-speed-row .pokemon-mega-toggle {
+    position: static;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    z-index: auto;
+}
+
+.compare-speed-tier {
+    color: var(--color-pink-light);
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.compare-speed-name {
+    min-width: 0;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.compare-speed-value {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.compare-role-value,
+.compare-role-scores {
+    display: block;
+    margin-top: 5px;
+}
+
+.compare-role-value {
+    color: var(--color-pink-light);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.compare-role-scores {
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+@media (max-width: 760px) {
+    .compare-rosters {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .compare-controls {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .compare-roster {
+        padding: 15px;
+    }
+
+    .compare-speed-row {
+        grid-template-columns: 54px minmax(0, 1fr) 36px;
+        gap: 6px 10px;
+    }
+
+    .compare-speed-tier {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .compare-pokemon-info {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .compare-pokemon-sprite {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+    }
+
+    .compare-speed-value {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: left;
+    }
+
+    .compare-speed-row .pokemon-mega-toggle {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+    }
+
+    .compare-role-row {
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .compare-role-row .pokemon-mega-toggle {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+.compare-summary-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
