@@ -764,7 +764,7 @@ function updatePokemonRoleRow(pokemon) {
 
     pokemon.roleElement.textContent = role?.battleRole || "";
     pokemon.roleScoresElement.textContent = role
-        ? `ODB: ${role.odb.toFixed(1)} | PSB: ${role.psb.toFixed(1)}`
+        ? `ODB ${role.odb.toFixed(1)}: ${role.odbRole} | PSB ${role.psb.toFixed(1)}: ${role.psbRole}`
         : "";
 }
 
@@ -774,10 +774,12 @@ const battleRoles = [
     "Balanced",
     "Physical Wall",
     "Special Wall",
-    "Balanced Wall",
+    "Mixed Wall",
+    "Balanced Physical",
+    "Balanced Special",
     "Physical Sweeper",
     "Special Sweeper",
-    "Balanced Sweeper"
+    "Mixed Sweeper"
 ];
 
 function countBattleRoles(roster) {

@@ -158,22 +158,24 @@ function calculateBattleRole(odb, psb) {
         damageType = "balanced";
     }
 
-    // Determine combined battle archetype
-    if (orientation === "balanced") {
+    if (damageType == "balanced") {
+        if (orientation === "offensive") return "Mixed Sweeper";
+        if (orientation === "defensive") return "Mixed Wall";
         return "Balanced";
     }
 
-    if (orientation === "defensive") {
-        if (damageType === "physical") return "Physical Wall";
-        if (damageType === "special") return "Special Wall";
-        return "Balanced Wall";
+    if (damageType === "physical") {
+        if (orientation === "offensive") return "Physical Sweeper";
+        if (orientation === "defensive") return "Physical Wall";
+        return "Balanced Physical";
     }
 
-    if (orientation === "offensive") {
-        if (damageType === "physical") return "Physical Sweeper";
-        if (damageType === "special") return "Special Sweeper";
-        return "Balanced Sweeper";
+    if (damageType === "special") {
+        if (orientation === "offensive") return "Special Sweeper";
+        if (orientation === "defensive") return "Special Wall";
+        return "Balanced Special";
     }
+
 }
 
 function calculatePokemonRole(stats) {
@@ -184,6 +186,18 @@ function calculatePokemonRole(stats) {
     const ss = calculateSS(normalized["special-attack"], normalized.SF);
     const odb = calculateODB(ps, ss, pt, st);
     const psb = calculatePSB(pt, ps, st, ss);
+    const odbRole = odbRanges.find(range =>
+        odb >= range.odb.min && odb <= range.odb.max
+    )?.role;
+    const psbRole = psbRanges.find(range =>
+        psb >= range.psb.min && psb <= range.psb.max
+    )?.role;
 
-    return { odb, psb, battleRole: calculateBattleRole(odb, psb) };
+    return {
+        odb,
+        odbRole,
+        psb,
+        psbRole,
+        battleRole: calculateBattleRole(odb, psb)
+    };
 }
