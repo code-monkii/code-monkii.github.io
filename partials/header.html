@@ -16,19 +16,37 @@
         <div class="nav-dropdown">
             <button class="nav-dropdown-label" type="button" aria-expanded="false" aria-controls="trainer-dropdown">Trainers</button>
             <div class="dropdown-menu" id="trainer-dropdown">
-                <span class="dropdown-loading">Loading trainers...</span>
+                <div class="dropdown-section" role="group" aria-labelledby="trainer-tools-heading">
+                    <span class="dropdown-section-title" id="trainer-tools-heading">Trainer Tools</span>
+                    <div class="dropdown-section-links">
+                        <a href="compare.html">Compare Trainers</a>
+                    </div>
+                </div>
+                <div class="dropdown-section" role="group" aria-labelledby="trainer-list-heading">
+                    <span class="dropdown-section-title" id="trainer-list-heading">Trainers</span>
+                    <div class="dropdown-section-links" id="trainer-list">
+                        <span class="dropdown-loading">Loading trainers...</span>
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="nav-dropdown">
-            <button class="nav-dropdown-label" type="button" aria-expanded="false" aria-controls="guide-dropdown">Guides</button>
+            <button class="nav-dropdown-label" type="button" aria-expanded="false" aria-controls="guide-dropdown">League</button>
             <div class="dropdown-menu" id="guide-dropdown">
+                <a href="drafted-pokemon.html">Drafted Pokemon</a>
+                <a href="schedule.html">Schedule</a>
+                <!-- <a href="status.html">Status/Effects</a> -->
+            </div>
+        </div>
+
+        <div class="nav-dropdown">
+            <button class="nav-dropdown-label" type="button" aria-expanded="false" aria-controls="resources-dropdown">Resources</button>
+            <div class="dropdown-menu" id="resources-dropdown">
                 <a href="new.html">Champions Update</a>
                 <a href="rules.html">Rules</a>
                 <a href="status.html">Status/Effects</a>
             </div>
         </div>
-
-        <a href="schedule.html">Schedule</a>
     </nav>
 </header>

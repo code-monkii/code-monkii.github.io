@@ -2,9 +2,10 @@
    POKÉMON TEAM GRID
 ========================= */
 
-#pokemon-container {
+#pokemon-container,
+.drafted-pokemon-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 15px;
 }
 
@@ -62,6 +63,44 @@
 .pokemon-slot-name {
     font-size: 16px;
     font-weight: bold;
+}
+
+.drafted-pokemon-role-details {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.drafted-pokemon-owners {
+    margin-top: 12px;
+}
+
+.drafted-pokemon-owners-list ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--color-text-light);
+}
+
+.drafted-pokemon-owners-list a {
+    color: var(--color-text);
+    font-weight: bold;
+    text-decoration-color: var(--color-lavender);
+    text-underline-offset: 2px;
+}
+
+.drafted-pokemon-owners-list a:hover,
+.drafted-pokemon-owners-list a:focus-visible {
+    color: var(--color-pink-light);
+    text-decoration-color: var(--color-pink-light);
+}
+
+.drafted-pokemon-owners-list li + li {
+    margin-top: 4px;
+}
+
+.drafted-pokemon-form-status {
+    margin: 8px 0;
+    color: var(--color-red-light);
+    font-size: 12px;
 }
 
 
@@ -146,6 +185,19 @@
 
 .pokemon-details[hidden] {
     display: none;
+}
+
+.drafted-pokemon-summary {
+    position: relative;
+    width: 100%;
+}
+
+.pokemon-slot.expanded .drafted-pokemon-summary {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    max-width: 220px;
+    align-self: start;
 }
 
 .pokemon-card-summary {

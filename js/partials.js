@@ -32,7 +32,7 @@ async function loadPartial(elementId, filePath) {
 ========================= */
 
 async function loadTrainers() {
-    const container = document.getElementById("trainer-dropdown");
+    const container = document.getElementById("trainer-list");
 
     if (!container) return;
 
@@ -45,7 +45,7 @@ async function loadTrainers() {
 
         const data = await response.json();
 
-        container.innerHTML = "";
+        container.replaceChildren();
 
         const sortedPlayers = [...data.players].sort((a, b) =>
             a.name.localeCompare(b.name, undefined, {
@@ -82,7 +82,7 @@ function updateActiveNav() {
         document.querySelector('nav a[href="schedule.html"]')
             ?.classList.add("active");
     } else if (currentPage === "rules.html" || currentPage === "status.html") {
-        document.querySelector('[aria-controls="guide-dropdown"]')
+        document.querySelector('[aria-controls="resources-dropdown"]')
             ?.classList.add("active");
     } else if (currentPage === "player.html") {
         document.querySelector('[aria-controls="trainer-dropdown"]')

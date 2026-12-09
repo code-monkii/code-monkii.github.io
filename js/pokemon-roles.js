@@ -1,3 +1,13 @@
+function getSpeedFactor(speed) {
+  // Clamp extreme outliers to match Smogon's 0.00 - 1.00 bounds
+  if (speed <= 15) return 0;
+  if (speed >= 155) return 1;
+
+  // Calibrated sigmoid: midpoint ~74 Base Speed, steepness 0.055
+  const sf = 1 / (1 + Math.exp(-0.055 * (speed - 74)));
+  return Number(sf.toFixed(4));
+}
+
 function normalizeStats(stats) {
     return {
         hp: stats.hp / 4 + 18,
@@ -5,7 +15,7 @@ function normalizeStats(stats) {
         defense: stats.defense + 18,
         "special-attack": stats["special-attack"] + 18,
         "special-defense": stats["special-defense"] + 18,
-        SF: 1 / (1 + Math.exp(-0.055 * (stats.speed - 85)))
+        SF: getSpeedFactor(stats.speed)
     };
 }
 
