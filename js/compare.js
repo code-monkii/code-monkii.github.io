@@ -4,11 +4,15 @@
  */
 document.addEventListener("DOMContentLoaded", initializeComparePage);
 
+
+
+
 // Incremented whenever a selection changes, so an older, slower request
 // cannot overwrite the results for the latest pair of trainers.
 let activeCompareRequestId = 0;
 
 async function initializeComparePage() {
+    // Get the left and right trainer, controls, status
     const leftSelect = document.getElementById("left-trainer-select");
     const rightSelect = document.getElementById("right-trainer-select");
     const controls = document.querySelector(".compare-controls");
@@ -38,13 +42,17 @@ async function initializeComparePage() {
         populateTrainerSelect(leftSelect, players);
         populateTrainerSelect(rightSelect, players);
 
-        // This supports a future link from a trainer's page, for example:
-        // compare.html?first=code_monkii
-        const firstTrainerId =
-            new URLSearchParams(window.location.search).get("first");
+        // Preselect the first trainer when arriving from a player page.
+        // Example: compare.html?left=code_monkii
+        const leftTrainerId =
+            new URLSearchParams(window.location.search).get("left");
 
-        if (players.some(player => player.id === firstTrainerId)) {
-            leftSelect.value = firstTrainerId;
+        if (players.some(player =>
+            player.id.toLowerCase() === leftTrainerId?.toLowerCase()
+        )) {
+            leftSelect.value = players.find(player =>
+                player.id.toLowerCase() === leftTrainerId.toLowerCase()
+            ).id;
         }
 
         // Changing either selection refreshes the comparison automatically.
@@ -213,14 +221,19 @@ async function compareSelectedTrainers({
     const rightOverallName = document.getElementById("right-overall-name");
     const leftOverallCounts = document.getElementById("left-overall-counts");
     const rightOverallCounts = document.getElementById("right-overall-counts");
-
+    const leftDefensiveName = document.getElementById("left-defensive-name");
+    const rightDefensiveName = document.getElementById("right-defensive-name");
+    const leftDefensiveRoster = document.getElementById("left-defensive-roster");
+    const rightDefensiveRoster = document.getElementById("right-defensive-roster");
     if (
         !leftName || !rightName || !leftRoster || !rightRoster ||
         !leftRoleName || !rightRoleName ||
         !leftRoleCounts || !rightRoleCounts ||
         !leftRoleRoster || !rightRoleRoster ||
         !leftOverallName || !rightOverallName ||
-        !leftOverallCounts || !rightOverallCounts
+        !leftOverallCounts || !rightOverallCounts ||
+        !leftDefensiveName || !rightDefensiveName ||
+        !leftDefensiveRoster || !rightDefensiveRoster
     ) {
         setStatus(status, "The roster display areas could not be found.", true);
         return;
@@ -234,6 +247,8 @@ async function compareSelectedTrainers({
     renderTrainerHeading(rightRoleName, rightPlayer, "Second trainer");
     renderTrainerHeading(leftOverallName, leftPlayer, "First trainer");
     renderTrainerHeading(rightOverallName, rightPlayer, "Second trainer");
+    renderTrainerHeading(leftDefensiveName, leftPlayer, "First trainer");
+    renderTrainerHeading(rightDefensiveName, rightPlayer, "Second trainer");
     leftRoster.textContent = leftId
         ? "Choose a second trainer to compare."
         : "Select a trainer to see their roster.";
@@ -254,6 +269,13 @@ async function compareSelectedTrainers({
     rightOverallCounts.textContent = rightId
         ? "Choose a different first trainer to compare."
         : "Select a trainer to see their overall summary.";
+    leftDefensiveRoster.textContent = leftId
+        ? "Choose a second trainer to compare."
+        : "Select a trainer to see their defensive typings.";
+
+    rightDefensiveRoster.textContent = rightId
+        ? "Choose a different first trainer to compare."
+        : "Select a trainer to see their defensive typings.";
 
     // Wait until both dropdowns have a value before comparing.
     if (!leftId || !rightId) {
@@ -279,6 +301,8 @@ async function compareSelectedTrainers({
     rightRoleRoster.textContent = "Loading Pokémon roles...";
     leftOverallCounts.textContent = "Calculating role distribution...";
     rightOverallCounts.textContent = "Calculating role distribution...";
+    leftDefensiveRoster.textContent = "Loading defensive typings...";
+    rightDefensiveRoster.textContent = "Loading defensive typings...";
     setStatus(status, "Loading both rosters...");
 
     try {
@@ -291,6 +315,7 @@ async function compareSelectedTrainers({
                 leftRoleCounts,
                 leftRoleRoster,
                 leftOverallCounts,
+                leftDefensiveRoster,
                 requestId,
                 status
             ),
@@ -301,6 +326,7 @@ async function compareSelectedTrainers({
                 rightRoleCounts,
                 rightRoleRoster,
                 rightOverallCounts,
+                rightDefensiveRoster,
                 requestId,
                 status
             )
@@ -360,6 +386,7 @@ async function renderSpeedRoster(
     roleCountsContainer,
     roleRosterContainer,
     overallCountsContainer,
+    defensiveRosterContainer,
     requestId,
     status
 ) {
@@ -369,7 +396,9 @@ async function renderSpeedRoster(
         container.textContent = "This trainer has no Pokémon listed.";
         roleCountsContainer.textContent = "This trainer has no Pokémon to classify.";
         roleRosterContainer.textContent = "";
-        renderBattleRoleCounts(overallCountsContainer, [], "Role Spread");
+        defensiveRosterContainer.textContent = "This trainer has no Pokémon listed.";
+        defensiveRosterContainer.textContent = "";
+        renderOverviewRoleCounts(overallCountsContainer, []);
         renderTypeCounts(overallCountsContainer, TypeChart.getTypeCounts([]));
         return;
     }
@@ -446,6 +475,275 @@ async function renderSpeedRoster(
     renderTypeCounts(
         overallCountsContainer,
         TypeChart.getTypeCounts(getActiveTeam(roster))
+    );
+
+    renderDefensiveRoster(
+        roster,
+        defensiveRosterContainer,
+        list,
+        roleCountsContainer,
+        overallCountsContainer,
+        status,
+        requestId
+    );
+}
+
+function renderDefensiveRoster(
+    roster,
+    container,
+    speedList,
+    roleCountsContainer,
+    overallCountsContainer,
+    status,
+    requestId
+) {
+    const list = document.createElement("ol");
+    list.className = "compare-defensive-list";
+
+    roster.forEach(pokemon => {
+        const row = document.createElement("li");
+        row.className = "compare-defensive-row";
+
+        // Pokémon identity
+        const details = document.createElement("div");
+        details.className = "compare-pokemon-info";
+
+        const sprite = document.createElement("img");
+        sprite.className = "compare-pokemon-sprite";
+        sprite.alt = "";
+        sprite.onerror = () => {
+            sprite.src = "assets/images/missingno.png";
+            sprite.onerror = null;
+        };
+
+        const text = document.createElement("div");
+        text.className = "compare-pokemon-text";
+
+        const name = document.createElement("span");
+        name.className = "compare-speed-name";
+
+        const nameLine = document.createElement("span");
+        nameLine.className = "compare-defensive-name-line";
+        nameLine.appendChild(name);
+
+        const typeList = document.createElement("span");
+        typeList.className = "pokemon-types compare-pokemon-types";
+
+        text.append(nameLine, typeList);
+        details.append(sprite, text);
+
+        // Matchup details
+        const matchups = document.createElement("div");
+        matchups.className = "compare-defensive-matchups";
+
+        const weaknesses = document.createElement("div");
+        weaknesses.className = "compare-defensive-group";
+
+        const resistances = document.createElement("div");
+        resistances.className = "compare-defensive-group";
+
+        const immunities = document.createElement("div");
+        immunities.className = "compare-defensive-group";
+
+        matchups.append(weaknesses, resistances, immunities);
+
+        row.append(details, matchups);
+
+        // Store the elements on the shared Pokémon object.
+        pokemon.defensiveElements = {
+            sprite,
+            name,
+            nameLine,
+            tooltipRequestId: 0,
+            types: typeList,
+            weaknesses,
+            resistances,
+            immunities
+        };
+
+        updatePokemonDefensiveRow(pokemon);
+
+        // Use the same Mega button system as the other sections.
+        if (pokemon.forms.length > 0) {
+            const megaButton = createMegaToggleButton(pokemon);
+
+            pokemon.megaButtons = pokemon.megaButtons || [];
+            pokemon.megaButtons.push(megaButton);
+
+            megaButton.addEventListener("click", () =>
+                togglePokemonForm(
+                    pokemon,
+                    roster,
+                    speedList,
+                    status,
+                    requestId,
+                    roleCountsContainer,
+                    overallCountsContainer
+                )
+            );
+
+            row.appendChild(megaButton);
+        }
+
+        list.appendChild(row);
+    });
+
+    container.replaceChildren(list);
+}
+
+
+function updatePokemonDefensiveRow(pokemon) {
+    const elements = pokemon.defensiveElements;
+
+    if (!elements) {
+        return;
+    }
+
+    const activePokemon = pokemon.activePokemon;
+    const name = activePokemon?.name || formatPokemonName(pokemon.id);
+    const defendingTypes = (activePokemon?.types || [])
+        .map(type => type.name);
+
+    // Update Pokémon identity.
+    elements.name.textContent = name;
+    elements.nameLine
+        .querySelector(".ability-tooltip-trigger")
+        ?.remove();
+
+    const tooltipRequestId = ++elements.tooltipRequestId;
+    DefensiveChart.createAbilityTooltip(activePokemon)
+        .then(tooltip => {
+            if (
+                tooltipRequestId !== elements.tooltipRequestId ||
+                !elements.nameLine.isConnected
+            ) {
+                return;
+            }
+
+            if (tooltip) {
+                elements.nameLine.appendChild(tooltip);
+            }
+        })
+        .catch(error => {
+            console.error(
+                `Could not create an ability tooltip for ${name}:`,
+                error
+            );
+        });
+
+    elements.sprite.alt = `${name} sprite`;
+    elements.sprite.src =
+        activePokemon?.sprite || "assets/images/missingno.png";
+
+    elements.types.replaceChildren();
+
+    (activePokemon?.types || []).forEach(type => {
+        const badge = document.createElement("span");
+        badge.className = `pokemon-type type-${type.name}`;
+        badge.textContent = type.displayName;
+        elements.types.appendChild(badge);
+    });
+
+    // Calculate defensive matchups against every attacking type.
+    const weaknesses = [];
+    const resistances = [];
+    const immunities = [];
+
+    types.forEach(attackingType => {
+        const multiplier = TypeChart.getMultiplier(
+            attackingType,
+            defendingTypes
+        );
+
+        if (multiplier === 0) {
+            immunities.push(attackingType);
+        } else if (multiplier > 1) {
+            weaknesses.push({
+                type: attackingType,
+                multiplier
+            });
+        } else if (multiplier < 1) {
+            resistances.push({
+                type: attackingType,
+                multiplier
+            });
+        }
+    });
+
+    // Sort strongest weaknesses first (4x, then 2x)
+    weaknesses.sort((a, b) => b.multiplier - a.multiplier);
+
+    // Sort best resistances first (¼x, then ½x)
+    resistances.sort((a, b) => a.multiplier - b.multiplier);
+
+    // Helper to create a matchup group.
+    function renderMatchupGroup(container, headingText, matchups) {
+        container.replaceChildren();
+
+        // Don't render anything if there are no matchups.
+        if (matchups.length === 0) {
+            container.hidden = true;
+            return;
+        }
+
+        container.hidden = false;
+
+        const heading = document.createElement("span");
+        heading.className = "compare-defensive-group-title";
+        heading.textContent = headingText;
+
+        const badges = document.createElement("div");
+        badges.className = "compare-defensive-badges";
+
+        matchups.forEach(matchup => {
+            const type = typeof matchup === "string"
+                ? matchup
+                : matchup.type;
+
+            const multiplier = typeof matchup === "string"
+                ? 0
+                : matchup.multiplier;
+
+            const badge = document.createElement("span");
+            badge.className = `pokemon-type type-${type}`;
+
+            let multiplierText = "0×";
+
+            if (multiplier === 4) {
+                multiplierText = "4×";
+            } else if (multiplier === 2) {
+                multiplierText = "2×";
+            } else if (multiplier === 0.5) {
+                multiplierText = "½×";
+            } else if (multiplier === 0.25) {
+                multiplierText = "¼×";
+            }
+
+            badge.textContent =
+                `${typeAbbreviations[type]} ${multiplierText}`;
+
+            badges.appendChild(badge);
+        });
+
+        container.append(heading, badges);
+    }
+
+    renderMatchupGroup(
+        elements.weaknesses,
+        `Weaknesses (${weaknesses.length})`,
+        weaknesses
+    );
+
+    renderMatchupGroup(
+        elements.resistances,
+        `Resistances (${resistances.length})`,
+        resistances
+    );
+
+    renderMatchupGroup(
+        elements.immunities,
+        `Immunities (${immunities.length})`,
+        immunities
     );
 }
 
@@ -580,10 +878,11 @@ async function togglePokemonForm(
         pokemon.formIndex = nextFormIndex;
 
         updatePokemonRow(pokemon);
+        updatePokemonDefensiveRow(pokemon);
         sortAndUpdateRoster(roster, speedList);
         updatePokemonRoleRow(pokemon);
         renderBattleRoleCounts(roleCountsContainer, roster);
-        renderBattleRoleCounts(overallCountsContainer, roster, "Role Spread");
+        renderOverviewRoleCounts(overallCountsContainer, roster);
         renderTypeCounts(
             overallCountsContainer,
             TypeChart.getTypeCounts(getActiveTeam(roster))
@@ -738,7 +1037,7 @@ function renderRoleRoster(
 
     rosterContainer.replaceChildren(list);
     renderBattleRoleCounts(countsContainer, roster);
-    renderBattleRoleCounts(overallCountsContainer, roster, "Role Spread");
+    renderOverviewRoleCounts(overallCountsContainer, roster);
 }
 
 function updatePokemonRoleRow(pokemon) {
@@ -820,3 +1119,48 @@ function renderBattleRoleCounts(container, roster, headingText = null) {
 
     container.replaceChildren(list);
 }
+
+function countSpeedRoles(roster) {
+    const counts = Object.fromEntries(
+        speedRanges.map(({ role }) => [role, 0])
+    );
+
+    roster.forEach(pokemon => {
+        const speedValue = pokemon.activePokemon?.stats?.speed;
+        if (speedValue === null || speedValue === undefined) {
+            return;
+        }
+
+        const speed = Number(speedValue);
+        if (!Number.isFinite(speed)) {
+            return;
+        }
+
+        const role = calculateSpeedRole(speed)?.role;
+        if (Object.prototype.hasOwnProperty.call(counts, role)) {
+            counts[role]++;
+        }
+    });
+
+    return counts;
+}
+
+function renderOverviewRoleCounts(container, roster) {
+    renderBattleRoleCounts(container, roster, "Role Spread");
+
+    const counts = countSpeedRoles(roster);
+    const heading = document.createElement("h3");
+    heading.className = "compare-summary-title";
+    heading.textContent = "Speed Role Spread";
+
+    const list = document.createElement("ul");
+    speedRanges.forEach(({ role }) => {
+        const item = document.createElement("li");
+        item.textContent = `${role}: ${counts[role]}`;
+        item.className = "compare-role-count";
+        list.appendChild(item);
+    });
+
+    container.append(heading, list);
+}
+

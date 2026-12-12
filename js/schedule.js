@@ -41,13 +41,17 @@ async function loadSchedule() {
 function renderSchedule(players, weeks, container) {
     container.innerHTML = "";
 
-    const sortedPlayers = [...players].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-            sensitivity: "base"
-        })
-    );
+    const cardsByPlayerId = new Map();
+    const restorePlayerOrder = () => {
+        players.forEach(player => {
+            const playerCard = cardsByPlayerId.get(player.id);
+            if (playerCard) {
+                container.appendChild(playerCard);
+            }
+        });
+    };
 
-    sortedPlayers.forEach(player => {
+    players.forEach(player => {
         const card = document.createElement("article");
         card.className = "player-card schedule-card";
 
@@ -129,6 +133,7 @@ function renderSchedule(players, weeks, container) {
                 expandedContent.hidden = true;
                 expandedArrow.textContent = "+";
                 expandedCard.classList.remove("expanded");
+                restorePlayerOrder();
             }
 
             if (isExpanded) {
@@ -137,16 +142,7 @@ function renderSchedule(players, weeks, container) {
                 content.hidden = true;
                 arrow.textContent = "+";
                 card.classList.remove("expanded");
-
-                const originalIndex = players.indexOf(player);
-                const cards = [...container.children];
-                const nextCard = cards[originalIndex];
-
-                if (nextCard && nextCard !== card) {
-                    container.insertBefore(card, nextCard);
-                } else {
-                    container.appendChild(card);
-                }
+                restorePlayerOrder();
 
             } else {
                 // Expand and move card to the top
@@ -173,7 +169,26 @@ function renderSchedule(players, weeks, container) {
         card.appendChild(header);
         card.appendChild(content);
 
+        cardsByPlayerId.set(player.id, card);
         container.appendChild(card);
+
+        // Automatically expand a trainer's schedule when arriving from their profile
+        const trainerId = new URLSearchParams(window.location.search)
+            .get("trainer");
+
+        if (trainerId) {
+            const matchingCard = [...container.children].find(card => {
+                const name = card.querySelector(".player-name");
+                return name && players.find(player =>
+                    player.name === name.textContent &&
+                    player.id.toLowerCase() === trainerId.toLowerCase()
+                );
+            });
+
+            if (matchingCard) {
+                matchingCard.querySelector(".schedule-card-header").click();
+            }
+        }
     });
 }
 

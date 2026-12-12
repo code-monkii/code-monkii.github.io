@@ -211,3 +211,34 @@ function calculatePokemonRole(stats) {
         battleRole: calculateBattleRole(odb, psb)
     };
 }
+
+const speedRanges = [
+    {
+        role: "Horrible (0-50)",
+        speed: {min: 0, max: 50}
+    },
+    {
+        role: "Middling (51-80)",
+        speed: {min: 51, max: 80}
+    },
+    {
+        role: "Average (81-99)",
+        speed: {min: 81, max: 99}
+    },
+    {
+        role: "Fast (100-115)",
+        speed: {min: 100, max: 115}
+    },
+    {
+        role: "Insane (116+)",
+        speed: {min: 116, max: Infinity}
+    }
+]
+
+function calculateSpeedRole(speed) {
+    const speedRole = speedRanges.find(range=>
+        speed >= range.speed.min && speed <= range.speed.max
+    )
+    return speedRole;
+}
+

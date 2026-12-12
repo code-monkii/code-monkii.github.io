@@ -199,6 +199,13 @@
     min-width: 0;
 }
 
+.compare-defensive-name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
 .compare-pokemon-types {
     justify-content: flex-start;
     gap: 4px;
@@ -261,60 +268,91 @@
     }
 }
 
-@media (max-width: 520px) {
-    .compare-controls {
-        grid-template-columns: 1fr;
-        padding: 15px;
-    }
-
-    .compare-roster {
-        padding: 15px;
-    }
-
-    .compare-speed-row {
-        grid-template-columns: 54px minmax(0, 1fr) 36px;
-        gap: 6px 10px;
-    }
-
-    .compare-speed-tier {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-    }
-
-    .compare-pokemon-info {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .compare-pokemon-sprite {
-        width: 48px;
-        height: 48px;
-        flex-basis: 48px;
-    }
-
-    .compare-speed-value {
-        grid-column: 2;
-        grid-row: 2;
-        text-align: left;
-    }
-
-    .compare-speed-row .pokemon-mega-toggle {
-        grid-column: 3;
-        grid-row: 1 / span 2;
-    }
-
-    .compare-role-row {
-        gap: 6px;
-        padding: 9px;
-    }
-
-    .compare-role-row .pokemon-mega-toggle {
-        width: 36px;
-        height: 36px;
-    }
-}
 
 .compare-summary-title {
     margin: 0 0 8px;
     font-size: 14px;
+}
+
+.compare-role-counts ul {
+    margin-bottom: 20px;
+}
+
+/* =========================
+   DEFENSIVE TYPINGS
+========================= */
+
+.compare-defensive-roster {
+    width: 100%;
+}
+
+.compare-defensive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.compare-defensive-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 36px;
+    gap: 10px 16px;
+    align-items: center;
+
+    padding: 14px;
+    background: var(--color-surface-lavender);
+    border: 1px solid var(--color-lavender);
+}
+
+.compare-defensive-summary {
+    grid-column: 2;
+    text-align: right;
+    font-size: 0.85rem;
+    color: var(--color-text);
+}
+
+.compare-defensive-matchups {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.compare-defensive-group {
+    display: grid;
+    grid-template-columns: minmax(115px, max-content) minmax(0, 1fr);
+    align-items: flex-start;
+    column-gap: 10px;
+}
+
+.compare-defensive-group-title {
+    min-width: 0;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--color-text);
+}
+
+.compare-defensive-badges {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.compare-defensive-badges .pokemon-type {
+    font-size: 0.7rem;
+    padding: 4px 7px;
+}
+
+.compare-defensive-row .pokemon-mega-toggle {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    z-index: auto;
 }

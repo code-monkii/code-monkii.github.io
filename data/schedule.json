@@ -8,7 +8,7 @@
                 ["evoarrow27", "yetiwithanaxe"],
                 ["2quickgrim", "letertel8"],
                 ["mikebonobo", "sonad"],
-                ["handofd00m", "dafurryb1"],
+                ["hand0fd00m", "dafurryb1"],
                 ["yangsta", "agentnico42"],
                 ["crugtheslug", "rivalandrew"],
                 ["code_monkii", "airenegames"],
@@ -24,7 +24,7 @@
                 ["rivalandrew", "code_monkii"],
                 ["agentnico42", "crugtheslug"],
                 ["dafurryb1", "yangsta"],
-                ["sonad", "handofd00m"],
+                ["sonad", "hand0fd00m"],
                 ["letertel8", "mikebonobo"],
                 ["yetiwithanaxe", "2quickgrim"]
             ]
@@ -40,14 +40,14 @@
                 ["letertel8", "code_monkii"],
                 ["yetiwithanaxe", "crugtheslug"],
                 ["2quickgrim", "yangsta"],
-                ["mikebonobo", "handofd00m"]
+                ["mikebonobo", "hand0fd00m"]
             ]
         },
         {
             "week": 6,
             "dates": "Dec 13 - Dec 19",
             "matches": [
-                ["evoarrow27", "handofd00m"],
+                ["evoarrow27", "hand0fd00m"],
                 ["yangsta", "mikebonobo"],
                 ["crugtheslug", "2quickgrim"],
                 ["code_monkii", "yetiwithanaxe"],
@@ -63,7 +63,7 @@
             "matches": [
                 ["evoarrow27", "crugtheslug"],
                 ["code_monkii", "yangsta"],
-                ["darkmoju", "handofd00m"],
+                ["darkmoju", "hand0fd00m"],
                 ["osirisgrimm", "mikebonobo"],
                 ["airenegames", "2quickgrim"],
                 ["rivalandrew", "yetiwithanaxe"],
@@ -81,7 +81,7 @@
                 ["yetiwithanaxe", "airenegames"],
                 ["2quickgrim", "osirisgrimm"],
                 ["mikebonobo", "darkmoju"],
-                ["handofd00m", "code_monkii"],
+                ["hand0fd00m", "code_monkii"],
                 ["yangsta", "crugtheslug"]
             ]
         },
@@ -90,7 +90,7 @@
             "dates": "Jan 10 - Jan 16",
             "matches": [
                 ["evoarrow27", "yangsta"],
-                ["crugtheslug", "handofd00m"],
+                ["crugtheslug", "hand0fd00m"],
                 ["code_monkii", "mikebonobo"],
                 ["darkmoju", "2quickgrim"],
                 ["osirisgrimm", "yetiwithanaxe"],
@@ -106,7 +106,7 @@
                 ["evoarrow27", "code_monkii"],
                 ["darkmoju", "crugtheslug"],
                 ["osirisgrimm", "yangsta"],
-                ["airenegames", "handofd00m"],
+                ["airenegames", "hand0fd00m"],
                 ["rivalandrew", "mikebonobo"],
                 ["agentnico42", "2quickgrim"],
                 ["dafurryb1", "yetiwithanaxe"],
@@ -122,7 +122,7 @@
                 ["yetiwithanaxe", "agentnico42"],
                 ["2quickgrim", "rivalandrew"],
                 ["mikebonobo", "airenegames"],
-                ["handofd00m", "osirisgrimm"],
+                ["hand0fd00m", "osirisgrimm"],
                 ["yangsta", "darkmoju"],
                 ["crugtheslug", "code_monkii"]
             ]
@@ -135,7 +135,7 @@
                 ["yetiwithanaxe", "sonad"],
                 ["2quickgrim", "dafurryb1"],
                 ["mikebonobo", "agentnico42"],
-                ["handofd00m", "rivalandrew"],
+                ["hand0fd00m", "rivalandrew"],
                 ["yangsta", "airenegames"],
                 ["crugtheslug", "osirisgrimm"],
                 ["code_monkii", "darkmoju"]
@@ -149,7 +149,7 @@
                 ["osirisgrimm", "code_monkii"],
                 ["airenegames", "crugtheslug"],
                 ["rivalandrew", "yangsta"],
-                ["agentnico42", "handofd00m"],
+                ["agentnico42", "hand0fd00m"],
                 ["dafurryb1", "mikebonobo"],
                 ["sonad", "2quickgrim"],
                 ["letertel8", "yetiwithanaxe"]
@@ -160,7 +160,7 @@
             "dates": "Feb 14 - Feb 20",
             "matches": [
                 ["evoarrow27", "mikebonobo"],
-                ["handofd00m", "2quickgrim"],
+                ["hand0fd00m", "2quickgrim"],
                 ["yangsta", "yetiwithanaxe"],
                 ["crugtheslug", "letertel8"],
                 ["code_monkii", "sonad"],
@@ -180,7 +180,7 @@
                 ["yetiwithanaxe", "darkmoju"],
                 ["2quickgrim", "code_monkii"],
                 ["mikebonobo", "crugtheslug"],
-                ["handofd00m", "yangsta"]
+                ["hand0fd00m", "yangsta"]
             ]
         }
     ],

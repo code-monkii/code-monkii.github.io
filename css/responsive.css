@@ -492,3 +492,264 @@
 
     
 }
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+    .compare-defensive-row {
+        grid-template-columns: minmax(0, 1fr) 36px;
+        gap: 8px 10px;
+        padding: 10px;
+    }
+
+    .compare-defensive-summary {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+
+    .compare-defensive-row .compare-pokemon-info,
+    .compare-defensive-matchups,
+    .compare-defensive-group,
+    .compare-defensive-badges {
+        min-width: 0;
+    }
+
+    .compare-defensive-row .compare-pokemon-info {
+        gap: 8px;
+    }
+
+    .compare-defensive-row .compare-pokemon-sprite {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+    }
+
+    .compare-defensive-matchups {
+        grid-column: 1 / -1;
+    }
+
+    .compare-defensive-group {
+        grid-template-columns: minmax(100px, 115px) minmax(0, 1fr);
+        column-gap: 8px;
+        row-gap: 5px;
+    }
+
+    .compare-defensive-group-title {
+        overflow-wrap: anywhere;
+    }
+
+    .compare-defensive-row .pokemon-mega-toggle {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .compare-defensive-row {
+        padding: 8px;
+    }
+
+    .compare-defensive-row .compare-pokemon-info {
+        gap: 6px;
+    }
+
+    .compare-defensive-row .compare-pokemon-sprite {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+
+    .compare-defensive-badges .pokemon-type {
+        font-size: 0.65rem;
+    }
+
+    .compare-defensive-group {
+        grid-template-columns: minmax(82px, 96px) minmax(0, 1fr);
+        column-gap: 6px;
+    }
+}
+
+
+@media (max-width: 520px) {
+    .compare-controls {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .compare-roster {
+        padding: 15px;
+    }
+
+    .compare-speed-row {
+        grid-template-columns: 54px minmax(0, 1fr) 36px;
+        gap: 6px 10px;
+    }
+
+    .compare-speed-tier {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .compare-speed-row .compare-pokemon-info {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .compare-pokemon-sprite {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+    }
+
+    .compare-speed-value {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: left;
+    }
+
+    .compare-speed-row .pokemon-mega-toggle {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+    }
+
+    .compare-role-row {
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .compare-role-row .pokemon-mega-toggle {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 900px) {
+    .banlist-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .banlist-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px 10px;
+    }
+
+    .banlist-placeholder {
+        width: 80px;
+        height: 80px;
+    }
+}
+
+
+
+/* =========================
+   REPLAYS PAGE
+========================= */
+
+@media (max-width: 900px) {
+
+    #replays-container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    /* Trainer grid */
+
+    #replays-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    /* Trainer cards */
+
+    #replays-container .schedule-card-header {
+        padding: 12px;
+    }
+
+    #replays-container .schedule-card-content {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 10px;
+    }
+
+    /* Replay entries */
+
+    .replay-entry {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .replay-opponent-row {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .replay-opponent-row .replay-toggle {
+        align-self: center;
+    }
+
+    .replay-opponent-row .schedule-opponent {
+        margin-right: 0;
+        justify-content: center;
+    }
+
+    .replay-opponent-row .schedule-opponent img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .replay-toggle,
+    .replay-external-link {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    /* Embedded replay */
+
+    .replay-viewer {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .replay-viewer iframe {
+        width: 100%;
+        height: 450px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    #replays-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    #replays-container .schedule-card-header {
+        padding: 8px;
+    }
+
+    #replays-container .player-name {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .replay-count {
+        font-size: 10px;
+    }
+
+    .replay-viewer iframe {
+        height: 350px;
+    }
+
+}

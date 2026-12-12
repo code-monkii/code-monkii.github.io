@@ -14,8 +14,197 @@ const DefensiveChart = (() => {
         steel: "STL", fairy: "FAI"
     };
 
+    let abilityNotesPromise = null;
+    let floatingTooltip = null;
+    let floatingTooltipTrigger = null;
+    let tooltipListenersInstalled = false;
+    let nextTooltipId = 0;
+
     function formatType(type) {
         return type.charAt(0).toUpperCase() + type.slice(1);
+    }
+
+    function loadAbilityNotes() {
+        if (!abilityNotesPromise) {
+            abilityNotesPromise = DataStore.fetchJson("data/ability-notes.json")
+                .then(data => {
+                    if (
+                        !data ||
+                        typeof data !== "object" ||
+                        Array.isArray(data) ||
+                        !data.abilities ||
+                        typeof data.abilities !== "object" ||
+                        Array.isArray(data.abilities)
+                    ) {
+                        throw new Error(
+                            "ability-notes.json must contain an abilities object."
+                        );
+                    }
+
+                    const notesByAbility = {};
+
+                    Object.entries(data.abilities).forEach(([name, entry]) => {
+                        const abilityId = DataStore.normalizeId(name);
+
+                        if (
+                            !abilityId ||
+                            !entry ||
+                            typeof entry !== "object" ||
+                            Array.isArray(entry) ||
+                            typeof entry.name !== "string" ||
+                            DataStore.normalizeId(entry.name) !== abilityId ||
+                            typeof entry.message !== "string" ||
+                            !entry.message.trim()
+                        ) {
+                            throw new Error(
+                                `Invalid ability-notes.json entry "${name}". ` +
+                                "Each entry needs a matching name and a non-empty message."
+                            );
+                        }
+
+                        if (Object.prototype.hasOwnProperty.call(notesByAbility, abilityId)) {
+                            throw new Error(
+                                `Duplicate normalized ability ID "${abilityId}" in ability-notes.json.`
+                            );
+                        }
+
+                        notesByAbility[abilityId] = entry.message.trim();
+                    });
+
+                    return notesByAbility;
+                })
+                .catch(error => {
+                    abilityNotesPromise = null;
+                    throw error;
+                });
+        }
+
+        return abilityNotesPromise;
+    }
+
+    function hideFloatingTooltip() {
+        if (floatingTooltipTrigger) {
+            floatingTooltipTrigger.removeAttribute("aria-describedby");
+        }
+
+        floatingTooltip?.remove();
+        floatingTooltip = null;
+        floatingTooltipTrigger = null;
+    }
+
+    function hideFloatingTooltipIfInactive(trigger) {
+        if (
+            document.activeElement !== trigger &&
+            !trigger.matches(":hover")
+        ) {
+            hideFloatingTooltip();
+        }
+    }
+
+    function positionFloatingTooltip(trigger, tooltip) {
+        const triggerRect = trigger.getBoundingClientRect();
+        const tooltipRect = tooltip.getBoundingClientRect();
+        const edgeGap = 8;
+        const horizontalSpace = window.innerWidth - tooltipRect.width - edgeGap;
+        const verticalSpace = window.innerHeight - tooltipRect.height - edgeGap;
+
+        const left = Math.min(
+            Math.max(
+                edgeGap,
+                triggerRect.left + (triggerRect.width - tooltipRect.width) / 2
+            ),
+            Math.max(edgeGap, horizontalSpace)
+        );
+
+        let top = triggerRect.top - tooltipRect.height - edgeGap;
+        if (top < edgeGap) {
+            top = triggerRect.bottom + edgeGap;
+        }
+
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${Math.min(
+            Math.max(edgeGap, top),
+            Math.max(edgeGap, verticalSpace)
+        )}px`;
+    }
+
+    function showFloatingTooltip(trigger) {
+        hideFloatingTooltip();
+
+        const tooltip = document.createElement("div");
+        tooltip.className = "ability-tooltip-popup";
+        tooltip.id = `ability-immunity-tooltip-${++nextTooltipId}`;
+        tooltip.setAttribute("role", "tooltip");
+        tooltip.textContent = trigger.dataset.tooltip;
+
+        document.body.appendChild(tooltip);
+        trigger.setAttribute("aria-describedby", tooltip.id);
+
+        floatingTooltip = tooltip;
+        floatingTooltipTrigger = trigger;
+        positionFloatingTooltip(trigger, tooltip);
+    }
+
+    function createTooltipTrigger(pokemon, messages) {
+        const trigger = document.createElement("span");
+        trigger.className = "ability-tooltip-trigger";
+        trigger.textContent = "i";
+        trigger.dataset.tooltip = messages.join("\n");
+        trigger.setAttribute("role", "img");
+        trigger.setAttribute("tabindex", "0");
+        trigger.setAttribute(
+            "aria-label",
+            `${pokemon.name || "Pokémon"}: ${messages.join(" ")}`
+        );
+
+        trigger.addEventListener("pointerenter", () =>
+            showFloatingTooltip(trigger)
+        );
+        trigger.addEventListener("pointerleave", () =>
+            hideFloatingTooltipIfInactive(trigger)
+        );
+        trigger.addEventListener("focus", () =>
+            showFloatingTooltip(trigger)
+        );
+        trigger.addEventListener("blur", () =>
+            hideFloatingTooltipIfInactive(trigger)
+        );
+
+        if (!tooltipListenersInstalled) {
+            window.addEventListener("scroll", hideFloatingTooltip, true);
+            window.addEventListener("resize", hideFloatingTooltip);
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    hideFloatingTooltip();
+                }
+            });
+            tooltipListenersInstalled = true;
+        }
+
+        return trigger;
+    }
+
+    async function createAbilityTooltip(pokemon) {
+        const notesByAbility = await loadAbilityNotes();
+        const messages = (pokemon?.abilities || [])
+            .flatMap(ability => {
+                if (!ability?.name) {
+                    return [];
+                }
+
+                const abilityId = DataStore.normalizeId(ability.name);
+                const message = notesByAbility[abilityId];
+
+                if (!message) {
+                    return [];
+                }
+
+                return [message];
+            });
+
+        return messages.length > 0
+            ? createTooltipTrigger(pokemon, messages)
+            : null;
     }
 
     function createSprite(pokemon, previousSprite = null) {
@@ -86,6 +275,29 @@ const DefensiveChart = (() => {
             );
 
             heading.appendChild(sprite);
+
+            const nameLabel = document.createElement("span");
+            nameLabel.className = "type-chart-pokemon-label";
+
+            const name = document.createElement("span");
+            name.className = "type-chart-pokemon-name";
+            name.textContent = pokemon.name;
+            nameLabel.appendChild(name);
+
+            heading.appendChild(nameLabel);
+
+            createAbilityTooltip(pokemon)
+                .then(tooltip => {
+                    if (tooltip && nameLabel.isConnected) {
+                        nameLabel.appendChild(tooltip);
+                    }
+                })
+                .catch(error => {
+                    console.error(
+                        `Could not create an ability tooltip for ${pokemon.name}:`,
+                        error
+                    );
+                });
 
             const minimizeButton = document.createElement("button");
             minimizeButton.className = "type-chart-minimize-toggle";
@@ -283,6 +495,7 @@ const DefensiveChart = (() => {
 
     return {
         types: ATTACKING_TYPES,
+        createAbilityTooltip,
         render
     };
 

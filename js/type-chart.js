@@ -145,7 +145,6 @@ const TypeChart = (() => {
         return countsByType;
     }
 
-
     return {
         getMultiplier,
         getTypeCounts

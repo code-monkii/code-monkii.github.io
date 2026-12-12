@@ -119,6 +119,28 @@ async function loadPlayer() {
                     </p>
                 </div>
 
+                <div class="player-buttons">
+                    <a
+                        href="compare.html?left=${encodeURIComponent(player.id)}"
+                        class="button"
+                    >
+                        COMPARE TRAINER
+                    </a>
+
+                    <a
+                        href="schedule.html?trainer=${encodeURIComponent(player.id)}"
+                        class="button"
+                    >
+                        VIEW SCHEDULE
+                    </a>
+                    <a
+                        href="replays.html?trainer=${encodeURIComponent(player.id)}"
+                        class="button"
+                    >
+                        VIEW REPLAYS
+                    </a>
+                </div>
+
             </div>
         `;
 

@@ -356,25 +356,6 @@
     border: 2px dashed var(--color-lavender);
 }
 
-/* Mobile */
-
-@media (max-width: 900px) {
-    .banlist-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
-@media (max-width: 600px) {
-    .banlist-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px 10px;
-    }
-
-    .banlist-placeholder {
-        width: 80px;
-        height: 80px;
-    }
-}
 
 
 
@@ -490,7 +471,8 @@
     margin-bottom: 50px;
 }
 
-#schedule-container {
+#schedule-container,
+#replays-container {
     display: flex;
     flex-direction: column;
     gap: 15px;
@@ -524,6 +506,26 @@
 .schedule-card.expanded {
     grid-column: 1 / -1;
     cursor: default;
+}
+
+/* Expanded replay cards */
+/* Expand replay viewer across the full trainer grid */
+#replays-container .replay-entry:has(.replay-viewer:not([hidden])) {
+    grid-column: 1 / -1;
+}
+
+#replays-container .replay-entry .replay-viewer {
+    width: 100%;
+}
+
+#replays-container .replay-entry .replay-viewer iframe {
+    width: 100%;
+    height: 700px;
+}
+
+#replays-container .schedule-card.expanded .replay-viewer iframe {
+    width: 100%;
+    height: 700px;
 }
 
 /* Trainer card header */
@@ -858,4 +860,92 @@
 
 #schedule-by-trainer-heading {
     scroll-margin-top: 20px;
+}
+
+
+.player-buttons {
+    display: flex;
+    flex-direction:column;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.player-buttons .button, .button.replay-toggle {
+    font-size: 12px;
+    padding: 6px 10px;
+    background: var(--color-mint);
+    border: 2px solid var(--color-border);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    width: 160px;
+    text-align: center;
+    box-shadow: 2px 2px 0 var(--color-border);
+}
+
+.player-buttons .button:hover, button.replay-toggle:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--color-border);
+}
+
+/* =========================
+   REPLAY ENTRIES
+========================= */
+
+#replays-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    align-items: start;
+}
+
+.replay-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    box-shadow: 3px 3px 0 var(--color-lavender);
+    min-width: 0;
+}
+
+.replay-opponent-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.replay-opponent-row .schedule-opponent {
+    margin: 0;
+}
+
+.replay-toggle {
+    width: 100%;
+    cursor: pointer;
+}
+
+.replay-external-link {
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.replay-viewer {
+    width: 100%;
+}
+
+.replay-viewer iframe {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 4px;
+}
+
+.replay-count {
+    text-align:center;
+    font-size: 12px;
+    opacity: 0.7;
 }

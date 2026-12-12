@@ -1,0 +1,48 @@
+{
+    "abilities": {
+        "levitate": {
+            "name": "levitate",
+            "message": "This Pokemon has access to levitate which provides immunity to ground-type moves."
+        },
+        "volt-absorb": {
+            "name": "volt-absorb",
+            "message": "This Pokemon has access to Volt Absorb which provides immunity to electric-type moves."
+        },
+        "lightning-rod": {
+            "name": "lightning-rod",
+            "message": "This Pokemon has access to Lightning Rod which provides immunity to electric-type moves, raises SPA."
+        },
+        "motor-drive": {
+            "name": "motor-drive",
+            "message": "This Pokemon has access to Motor Drive which provides immunity to electric-type moves, raises SPE."
+        },
+        "water-absorb": {
+            "name": "water-absorb",
+            "message": "This Pokemon has access to Water Absorb which provides immunity to and heals from water-type moves."
+        },
+        "dry-skin": {
+            "name": "dry-skin",
+            "message": "This Pokemon has access to Dry Skin which provides immunity to and heals from water-type moves."
+        },
+        "storm-drain": {
+            "name": "storm-drain",
+            "message": "This Pokemon has access to Storm Drain which provides immunity to water-type moves, raises SPA."
+        },
+        "flash-fire": {
+            "name": "flash-fire",
+            "message": "This Pokemon has access to Flash Fire which provides immunity to fire-type moves, powers up fire-type moves."
+        },
+        "well-baked-body": {
+            "name": "well-baked-body",
+            "message": "This Pokemon has access to Well-Baked Body which provides immunity to fire-type moves, increased DEF."
+        },
+        "sap-sipper": {
+            "name": "sap-sipper",
+            "message": "This Pokemon has access to Sap Sipper which provides immunity to grass-type moves, increases ATK."
+        },
+        "earth-eater": {
+            "name": "earth-eater",
+            "message": "This Pokemon has access to Earth Eater which provides immunity to and heals from ground-type moves."
+        }
+    }
+}
