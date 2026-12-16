@@ -1,4 +1,20 @@
 /* =========================
+   SET FAVICON
+========================= */
+
+function setFavicon() {
+    if (document.querySelector('link[rel="icon"]')) return;
+
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/png";
+    link.href = "/assets/images/sprites/legend-ribbon.png";
+
+    document.head.appendChild(link);
+}
+
+
+/* =========================
    LOAD SHARED PARTIALS
 ========================= */
 
@@ -169,4 +185,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadTrainers();
 
+});
+
+/* =========================
+   START
+========================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    setFavicon();
+
+    await loadPartial("site-header", "partials/header.html");
+    await loadPartial("site-footer", "partials/footer.html");
+
+    await loadTrainers();
 });
